@@ -91,6 +91,7 @@ import { useStore } from "vuex";
 import { getCookie, deleteCookie } from '@/utils/cookie';
 import { useRouter } from 'vue-router';
 import { onClickOutside } from '@vueuse/core';
+import { logoutAuthApi } from '@/apis/auth';
 
 const store = useStore();
 const router = useRouter();
@@ -116,8 +117,13 @@ const goToSettings = () => {
   router.push('/');
 };
 
-const handleLogout = () => {
+const handleLogout = async () => {
   isDropdownOpen.value = false;
+  try {
+    await logoutAuthApi();
+  } catch {
+    // Token may already be expired or revoked; still clear the local session
+  }
   deleteCookie("accessToken");
   deleteCookie("refreshToken");
   deleteCookie("userName");
