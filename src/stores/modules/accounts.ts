@@ -1,8 +1,9 @@
 import type { ActionContext } from "vuex";
 
 import { createAccountApi, deleteAccountApi, findAccountsApi, updateAccountApi } from "@/apis/accounts";
+import { meAuthApi } from "@/apis/auth";
 import type { IResponseSpecification, IRootState } from "@/interfaces";
-import type { IAccount, IAccountCreate, IAccountsFind, IAccountsState, IAccountUpdate } from "@/interfaces/accounts";
+import type { IAccount, IAccountCreate, IAccountMe, IAccountsFind, IAccountsState, IAccountUpdate } from "@/interfaces/accounts";
 
 const state = (): IAccountsState => {
   return {
@@ -19,7 +20,7 @@ const mutations = {
     state.accounts = data.items;
     state.totalPages = data.totalPages;
   },
-  setLoggedInAccountMutation(state: IAccountsState, account: IAccount) {
+  setLoggedInAccountMutation(state: IAccountsState, account: IAccountMe) {
     state.loggedInAccount = account;
   }
 };
@@ -30,8 +31,8 @@ const actions = {
     context.commit("setAccountsMutation", data);
   },
   async findLoggedInAccountAction(context: ActionContext<IAccountsState, IRootState>) {
-    const { data } = await findAccountsApi({ page: 0, size: 1 });
-    context.commit("setLoggedInAccountMutation", data.items[0]);
+    const { data } = await meAuthApi();
+    context.commit("setLoggedInAccountMutation", data);
   },
   async createAccountAction(context: ActionContext<IAccountsState, IRootState>, payload: IAccountCreate) {
     const response = await createAccountApi(payload);

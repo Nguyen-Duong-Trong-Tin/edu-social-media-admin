@@ -11,7 +11,7 @@
         <CardContent class="flex p-0 justify-between items-center">
           <div class="flex flex-col gap-1">
             <span class="text-neutral-500 text-sm leading-5">Total Users</span>
-            <span class="font-bold text-2xl leading-8">{{ totalUsers }}</span>
+            <span class="font-bold text-2xl leading-8">{{ totalUsers ?? '—' }}</span>
             <span class="font-medium text-emerald-600 text-xs leading-4 flex items-center gap-1">
               <TrendingUp class="size-3" /> +12.5%
             </span>
@@ -26,7 +26,7 @@
         <CardContent class="flex p-0 justify-between items-center">
           <div class="flex flex-col gap-1">
             <span class="text-neutral-500 text-sm leading-5">Total Groups</span>
-            <span class="font-bold text-2xl leading-8">{{ totalGroups }}</span>
+            <span class="font-bold text-2xl leading-8">{{ totalGroups ?? '—' }}</span>
             <span class="font-medium text-emerald-600 text-xs leading-4 flex items-center gap-1">
               <TrendingUp class="size-3" /> +4.2%
             </span>
@@ -41,7 +41,7 @@
         <CardContent class="flex p-0 justify-between items-center">
           <div class="flex flex-col gap-1">
             <span class="text-neutral-500 text-sm leading-5">Total Articles</span>
-            <span class="font-bold text-2xl leading-8">{{ totalArticles }}</span>
+            <span class="font-bold text-2xl leading-8">{{ totalArticles ?? '—' }}</span>
             <span class="font-medium text-emerald-600 text-xs leading-4 flex items-center gap-1">
               <TrendingUp class="size-3" /> +8.1%
             </span>
@@ -56,7 +56,7 @@
         <CardContent class="flex p-0 justify-between items-center">
           <div class="flex flex-col gap-1">
             <span class="text-neutral-500 text-sm leading-5">Total Roles</span>
-            <span class="font-bold text-2xl leading-8">{{ totalRoles }}</span>
+            <span class="font-bold text-2xl leading-8">{{ totalRoles ?? '—' }}</span>
             <span class="font-medium text-neutral-500 text-xs leading-4 flex items-center gap-1">
               <Minus class="size-3" /> Stable
             </span>
@@ -183,42 +183,59 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 
 import { VisArea, VisAxis, VisGroupedBar, VisXYContainer } from "@unovis/vue";
-import { ref, onMounted } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
+import { useStore } from "vuex";
 import { findUsersApi } from "@/apis/users";
 import { findGroupsApi } from "@/apis/groups";
 import { findUserArticlesApi } from "@/apis/userArticles";
 import { findGroupArticlesApi } from "@/apis/groupArticles";
 import { findRolesApi } from "@/apis/roles";
+import { hasPermission, PERMISSIONS } from "@/utils/permission";
+import type { IAccountMe } from "@/interfaces/accounts";
 
 const router = useRouter();
+const store = useStore();
+const loggedInAccount = computed<IAccountMe | null>(() => store.state.accounts.loggedInAccount);
 
-const totalUsers = ref(0);
-const totalGroups = ref(0);
-const totalArticles = ref(0);
-const totalRoles = ref(0);
+// null = the account may not see this number
+const totalUsers = ref<number | null>(null);
+const totalGroups = ref<number | null>(null);
+const totalArticles = ref<number | null>(null);
+const totalRoles = ref<number | null>(null);
 const recentUsers = ref<any[]>([]);
 
-onMounted(async () => {
+// Only call the APIs the account has permission for, so one 403 does not blank the whole dashboard
+const loadStatistics = async (account: IAccountMe) => {
+  const can = (code: string) => hasPermission(account, code);
   try {
     const [usersRes, groupsRes, userArticlesRes, groupArticlesRes, rolesRes, recentUsersRes] = await Promise.all([
-      findUsersApi({ page: 0, size: 1 }),
-      findGroupsApi({ page: 0, size: 1 }),
-      findUserArticlesApi({ page: 0, size: 1 }),
-      findGroupArticlesApi({ page: 0, size: 1 }),
-      findRolesApi({ page: 0, size: 1 } as any),
-      findUsersApi({ page: 0, size: 5, sort: "createdAt,desc" } as any)
+      can(PERMISSIONS.VIEW_USERS) ? findUsersApi({ page: 0, size: 1 }) : null,
+      can(PERMISSIONS.VIEW_GROUPS) ? findGroupsApi({ page: 0, size: 1 }) : null,
+      can(PERMISSIONS.VIEW_POSTS) ? findUserArticlesApi({ page: 0, size: 1 }) : null,
+      can(PERMISSIONS.VIEW_GROUPS) ? findGroupArticlesApi({ page: 0, size: 1 }) : null,
+      can(PERMISSIONS.VIEW_ROLES) ? findRolesApi({ page: 0, size: 1 } as any) : null,
+      can(PERMISSIONS.VIEW_USERS) ? findUsersApi({ page: 0, size: 5, sort: "createdAt,desc" } as any) : null,
     ]);
-    
-    totalUsers.value = usersRes.data.totalPages;
-    totalGroups.value = groupsRes.data.totalPages;
-    totalArticles.value = userArticlesRes.data.totalPages + groupArticlesRes.data.totalPages;
-    totalRoles.value = rolesRes.data.totalPages;
-    recentUsers.value = recentUsersRes.data.items;
+
+    totalUsers.value = usersRes?.data.totalPages ?? null;
+    totalGroups.value = groupsRes?.data.totalPages ?? null;
+    totalArticles.value = userArticlesRes || groupArticlesRes
+      ? (userArticlesRes?.data.totalPages ?? 0) + (groupArticlesRes?.data.totalPages ?? 0)
+      : null;
+    totalRoles.value = rolesRes?.data.totalPages ?? null;
+    recentUsers.value = recentUsersRes?.data.items ?? [];
   } catch (error) {
     console.error("Failed to load dashboard statistics:", error);
   }
-});
+};
+
+// The layout loads the account and its permissions asynchronously
+watch(loggedInAccount, (account) => {
+  if (account) {
+    loadStatistics(account);
+  }
+}, { immediate: true });
 
 const formatDate = (dateStr: string) => {
   if (!dateStr) return '';

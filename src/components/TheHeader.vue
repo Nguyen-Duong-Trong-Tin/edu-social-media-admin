@@ -88,10 +88,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { computed, ref } from "vue";
 import { useStore } from "vuex";
-import { getCookie, deleteCookie } from '@/utils/cookie';
+import { deleteCookie } from '@/utils/cookie';
 import { useRouter } from 'vue-router';
 import { onClickOutside } from '@vueuse/core';
 import { logoutAuthApi } from '@/apis/auth';
+import type { IAccountMe } from '@/interfaces/accounts';
 
 const store = useStore();
 const router = useRouter();
@@ -131,16 +132,8 @@ const handleLogout = async () => {
   window.location.href = '/auth/login';
 };
 
-const loggedInAccount = computed(() => store.state.accounts.loggedInAccount);
-const roles = computed(() => store.state.roles.roles);
-const userRoleName = computed(() => {
-  const account = loggedInAccount.value;
-  if (!account) return '';
-  const role = roles.value.find((r: any) => String(r.id) === String(account.roleId));
-  if (role) return role.name;
-  const cookieRole = getCookie("role");
-  return cookieRole || 'N/A';
-});
+const loggedInAccount = computed<IAccountMe | null>(() => store.state.accounts.loggedInAccount);
+const userRoleName = computed(() => loggedInAccount.value?.roleName ?? '');
 </script>
 <style></style>
 

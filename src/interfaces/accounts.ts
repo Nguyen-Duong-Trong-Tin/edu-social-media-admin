@@ -11,6 +11,12 @@ export interface IAccount {
   updatedAt: string;
 }
 
+// Logged-in account from /v1/admin/auth/me
+export interface IAccountMe extends IAccount {
+  roleName: string;
+  permissions: string[];
+}
+
 export interface IAccountsFind extends ISpecification {
   fullName?: string;
   userName?: string;
@@ -34,5 +40,5 @@ export interface IAccountUpdate {
 export interface IAccountsState {
   accounts: IAccount[];
   totalPages: number;
-  loggedInAccount: IAccount | null;
+  loggedInAccount: IAccountMe | null;
 }

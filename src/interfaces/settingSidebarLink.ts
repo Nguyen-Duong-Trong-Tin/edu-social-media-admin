@@ -7,6 +7,7 @@ export interface ISettingSidebarLink {
   icon: string;
   isExact: boolean;
   sortOrder: number;
+  permissionCode: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

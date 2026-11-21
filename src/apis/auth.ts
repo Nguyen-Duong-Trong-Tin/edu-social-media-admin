@@ -1,4 +1,5 @@
 import type { IAuthLogin, IAuthLoginResponse, IAuthRefreshTokenResponse, IRefreshToken } from "@/interfaces/auth";
+import type { IAccountMe } from "@/interfaces/accounts";
 
 import axiosApi from ".";
 import type { IResponse } from "@/interfaces";
@@ -15,7 +16,7 @@ export const refreshTokenAuthApi = async (payload: IRefreshToken) => {
 
 export const meAuthApi = async () => {
   const response = await axiosApi.post("v1/admin/auth/me");
-  return response;
+  return response as unknown as IResponse<IAccountMe>;
 }
 
 export const verifyTokenAuthApi = async () => {
