@@ -42,7 +42,7 @@
 
           <div class="flex flex-col gap-2">
             <Label for="deadline">Deadline</Label>
-            <Input id="deadline" type="date" v-model="deadline" />
+            <Input id="deadline" type="datetime-local" v-model="deadline" />
           </div>
 
           <div class="flex flex-col gap-2">

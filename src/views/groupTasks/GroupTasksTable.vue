@@ -76,7 +76,7 @@
               </span>
             </TableCell>
             <TableCell>
-              <span class="text-neutral-600 text-xs">{{ task.deadline || 'No deadline' }}</span>
+              <span class="text-neutral-600 text-xs">{{ task.deadline ? formatDeadline(task.deadline) : 'No deadline' }}</span>
             </TableCell>
             <TableCell>
               <Badge
@@ -178,7 +178,7 @@
 
           <div class="flex flex-col gap-2">
             <Label for="update-deadline">Deadline</Label>
-            <Input id="update-deadline" type="date" v-model="updateForm.deadline" />
+            <Input id="update-deadline" type="datetime-local" v-model="updateForm.deadline" />
           </div>
 
           <div class="flex flex-col gap-2">
@@ -328,12 +328,16 @@ onMounted(() => {
   store.dispatch('groups/findGroupsAction', { size: 100 });
 });
 
+// The API returns LocalDateTime as "2026-12-31T23:59:59"
+const formatDeadline = (deadline: string) => deadline.replace('T', ' ').slice(0, 16);
+
 const openUpdateModal = (task: IGroupTask) => {
   updateForm.value = {
     id: task.id,
     name: task.name,
     description: task.description || '',
-    deadline: task.deadline || '',
+    // datetime-local inputs take "YYYY-MM-DDTHH:mm"
+    deadline: task.deadline ? task.deadline.slice(0, 16) : '',
     groupId: task.groupId || 0,
     isActive: task.isActive
   };
