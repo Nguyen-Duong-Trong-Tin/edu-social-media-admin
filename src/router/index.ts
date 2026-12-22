@@ -13,6 +13,9 @@ import GroupTasksView from "@/views/groupTasks/GroupTasksView.vue";
 import GroupTaskSubmissionsView from "@/views/groupTaskSubmissions/GroupTaskSubmissionsView.vue";
 import ChatRoomsView from "@/views/chatRooms/ChatRoomsView.vue";
 import ChatMessagesView from "@/views/chatMessages/ChatMessagesView.vue";
+import MeetingsView from "@/views/meetings/MeetingsView.vue";
+import MeetingDetailView from "@/views/meetings/MeetingDetailView.vue";
+import MeetingRecordingsView from "@/views/meetingRecordings/MeetingRecordingsView.vue";
 import SettingsView from "@/views/settings/SettingsView.vue";
 import { createRouter, createWebHistory } from "vue-router";
 import LoginView from "@/views/login/LoginView.vue";
@@ -103,6 +106,21 @@ const router = createRouter({
       path: "/chat-messages",
       name: "chat-messages",
       component: ChatMessagesView,
+    },
+    {
+      path: "/meetings",
+      name: "meetings",
+      component: MeetingsView,
+    },
+    {
+      path: "/meetings/:id",
+      name: "meeting-detail",
+      component: MeetingDetailView,
+    },
+    {
+      path: "/meeting-recordings",
+      name: "meeting-recordings",
+      component: MeetingRecordingsView,
     },
     {
       path: "/settings",

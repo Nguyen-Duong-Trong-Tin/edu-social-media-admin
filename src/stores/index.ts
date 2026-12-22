@@ -12,6 +12,8 @@ import groupTasks from "./modules/groupTasks";
 import groupTaskSubmissions from "./modules/groupTaskSubmissions";
 import chatRooms from "./modules/chatRooms";
 import chatMessages from "./modules/chatMessages";
+import meetings from "./modules/meetings";
+import meetingRecordings from "./modules/meetingRecordings";
 
 export default createStore({
   state: {},
@@ -31,6 +33,8 @@ export default createStore({
     groupTasks,
     groupTaskSubmissions,
     chatRooms,
-    chatMessages
+    chatMessages,
+    meetings,
+    meetingRecordings
   },
 });

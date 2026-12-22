@@ -39,12 +39,12 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import {
-  BookOpen, ClipboardCheck, ClipboardList, FileText, Globe, GraduationCap,
+  BookOpen, ClipboardCheck, ClipboardList, FileText, Film, Globe, GraduationCap,
   Layers,
   LayoutDashboard,
   MessageCircle,
   Network,
-  Settings, Shield, UserCog, UserPen, Users, Send
+  Settings, Shield, UserCog, UserPen, Users, Send, Video
 } from "lucide-vue-next";
 import { computed } from 'vue';
 import { useStore } from 'vuex';
@@ -70,7 +70,9 @@ const iconMap: Record<string, any> = {
   ClipboardList,
   ClipboardCheck,
   MessageCircle,
-  Send
+  Send,
+  Video,
+  Film
 };
 
 const settingSidebarLinks = computed<ISettingSidebarLink[]>(() => store.state.settingSidebarLinks.allSidebarLinks);
