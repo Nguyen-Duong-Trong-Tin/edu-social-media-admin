@@ -24,7 +24,7 @@
         <ChartContainer class="w-full h-[250px]" :config="{ sessions: { color: '#1877F2', label: 'Sessions' } }">
           <VisXYContainer :data="stats.daily" :yDomain="[0, maxSessions]" class="h-full">
             <VisGroupedBar :x="(d: IMeetingStatsDay, i: number) => i" :y="(d: IMeetingStatsDay) => d.sessions"
-              color="#1877F2" :roundedCorners="4" :barMinHeight1Px="false" />
+              color="#1877F2" :roundedCorners="4" :barMinHeight="0" />
             <VisAxis type="x" :gridLine="false" :numTicks="8" :tickFormat="formatTick" />
             <VisAxis type="y" :numTicks="Math.min(4, maxSessions)" :tickFormat="formatCount" />
             <ChartTooltip :triggers="tooltipTriggers" />
