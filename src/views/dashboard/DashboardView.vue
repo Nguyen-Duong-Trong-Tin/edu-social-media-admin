@@ -68,6 +68,8 @@
       </Card>
     </div>
 
+    <MeetingStats v-if="hasPermission(loggedInAccount, PERMISSIONS.VIEW_MEETINGS)" />
+
     <!-- CHARTS SECTION -->
     <div class="grid grid-cols-2 gap-6">
       <Card class="p-6 gap-4">
@@ -192,6 +194,7 @@ import { findUserArticlesApi } from "@/apis/userArticles";
 import { findGroupArticlesApi } from "@/apis/groupArticles";
 import { findRolesApi } from "@/apis/roles";
 import { hasPermission, PERMISSIONS } from "@/utils/permission";
+import MeetingStats from "./MeetingStats.vue";
 import type { IAccountMe } from "@/interfaces/accounts";
 
 const router = useRouter();
