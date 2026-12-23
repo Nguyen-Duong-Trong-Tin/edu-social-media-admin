@@ -1,28 +1,21 @@
-import axiosApi from ".";
+import type { IResponseSpecification } from "@/interfaces";
+import type { IPermission, IRole, IRolePayload } from "@/interfaces/roles";
 
-import type { IRoleCreate, IRolesFind, IRoleUpdate, IRoleReplacePermissions } from "@/interfaces/roles";
+import { http } from ".";
 
-export const findRolesApi = async (params: IRolesFind) => {
-  const response = await axiosApi.get("v1/admin/roles", { params });
-  return response;
-};
+// There are few of them: they are always read all at once
+export const findRolesApi = () =>
+  http.get<IResponseSpecification<IRole[]>>("v1/admin/roles", { size: 1000, sort: "name,asc" });
 
-export const createRoleApi = async (payload: IRoleCreate) => {
-  const response = await axiosApi.post("v1/admin/roles", payload);
-  return response;
-}
+export const findPermissionsApi = () =>
+  http.get<IResponseSpecification<IPermission[]>>("v1/admin/permissions", { size: 1000 });
 
-export const updateRoleApi = async (id: number, payload: IRoleUpdate) => {
-  const response = await axiosApi.patch(`v1/admin/roles/${id}`, payload);
-  return response;
-}
+export const createRoleApi = (payload: IRolePayload) => http.post<IRole>("v1/admin/roles", payload);
 
-export const deleteRoleApi = async (id: number) => {
-  const response = await axiosApi.delete(`v1/admin/roles/${id}`);
-  return response;
-}
+export const updateRoleApi = (id: number, payload: IRolePayload) =>
+  http.patch<IRole>(`v1/admin/roles/${id}`, payload);
 
-export const replaceRolePermissionsApi = async (id: number, payload: IRoleReplacePermissions) => {
-  const response = await axiosApi.patch(`v1/admin/roles/${id}/permissions`, payload);
-  return response;
-}
+export const deleteRoleApi = (id: number) => http.delete<null>(`v1/admin/roles/${id}`);
+
+export const replaceRolePermissionsApi = (id: number, permissionIds: number[]) =>
+  http.patch<IRole>(`v1/admin/roles/${id}/permissions`, { permissionIds });

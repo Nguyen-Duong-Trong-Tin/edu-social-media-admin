@@ -24,32 +24,13 @@
 
   <ConfirmDialog v-model:open="isConfirmOpen" v-bind="confirmation" />
 
-  <BaseDialog :open="!!temporaryPassword" title="Mật khẩu tạm" keepOnOutsideClick
-    :description="`Gửi mật khẩu này cho ${passwordOwner}. Mọi thiết bị của họ đã bị đăng xuất.`"
-    @update:open="forgetPassword">
-    <div class="flex flex-col gap-3 px-6 py-4">
-      <div class="flex items-center gap-2">
-        <input ref="passwordInput" :value="temporaryPassword" readonly aria-label="Mật khẩu tạm"
-          class="h-10 min-w-0 flex-1 rounded-md border border-input bg-neutral-50 px-3 font-mono text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          @focus="passwordInput?.select()" />
-        <Button variant="outline" class="h-10" @click="copyPassword">
-          <component :is="isCopied ? Check : Copy" class="size-4" aria-hidden="true" />
-          {{ isCopied ? 'Đã sao chép' : 'Sao chép' }}
-        </Button>
-      </div>
-      <p class="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">Mật khẩu này chỉ hiện một lần.</p>
-    </div>
-    <div class="flex justify-end border-t border-neutral-100 px-6 py-4">
-      <Button @click="forgetPassword">Xong</Button>
-    </div>
-  </BaseDialog>
-
+  <TemporaryPasswordDialog ref="passwordDialog" />
   <BulkResultDialog ref="bulkResult" />
 </template>
 
 <script setup lang="ts">
 import { reactive, ref, useTemplateRef } from 'vue';
-import { Check, Copy, KeyRound, Lock, LockOpen, LogOut, Pencil, Trash2 } from 'lucide-vue-next';
+import { KeyRound, Lock, LockOpen, LogOut, Pencil, Trash2 } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
 
 import {
@@ -57,12 +38,11 @@ import {
   updateUserApi,
 } from '@/apis/users';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
-import BaseDialog from '@/components/common/BaseDialog.vue';
 import BulkResultDialog from '@/components/common/BulkResultDialog.vue';
 import FormDialog from '@/components/common/FormDialog.vue';
 import FormField from '@/components/common/FormField.vue';
 import LockFields from '@/components/common/LockFields.vue';
-import { Button } from '@/components/ui/button';
+import TemporaryPasswordDialog from '@/components/common/TemporaryPasswordDialog.vue';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useConfirmation } from '@/composables/useConfirmation';
@@ -183,12 +163,7 @@ const openForceLogout = (user: IUser) => ask({
   },
 });
 
-// The password only lives here, until the dialog closes
-const temporaryPassword = ref('');
-const passwordOwner = ref('');
-const isCopied = ref(false);
-const passwordInput = useTemplateRef('passwordInput');
-
+const passwordDialog = useTemplateRef('passwordDialog');
 const openResetPassword = (user: IUser) => ask({
   title: `Đặt lại mật khẩu của ${user.fullName}?`,
   description: 'Mật khẩu cũ mất hiệu lực ngay và mọi thiết bị bị đăng xuất. Bạn sẽ nhận một mật khẩu tạm để gửi cho họ.',
@@ -196,24 +171,10 @@ const openResetPassword = (user: IUser) => ask({
   dangerous: true,
   action: async () => {
     const { data } = await resetUserPasswordApi(user.id);
-    isCopied.value = false;
-    passwordOwner.value = user.fullName;
-    temporaryPassword.value = data.temporaryPassword;
+    passwordDialog.value?.show(user.fullName, data.temporaryPassword);
     emit('changed');
   },
 });
-
-const copyPassword = async () => {
-  try {
-    await navigator.clipboard.writeText(temporaryPassword.value);
-    isCopied.value = true;
-  } catch {
-    passwordInput.value?.select();
-    toast.error('Trình duyệt không cho sao chép. Hãy nhấn Ctrl+C hoặc ⌘C.');
-  }
-};
-
-const forgetPassword = () => { temporaryPassword.value = ''; };
 
 const actionsFor = (user: IUser): IRowAction[] => [
   { label: 'Sửa', icon: Pencil, permission: PERMISSIONS.EDIT_USERS, onSelect: () => openForm(user) },

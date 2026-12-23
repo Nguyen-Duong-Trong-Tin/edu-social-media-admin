@@ -1,5 +1,7 @@
 import type { IResponseSpecification } from "@/interfaces";
-import type { IMeeting, IMeetingSessionPath, IMeetingStats } from "@/interfaces/meetings";
+import type {
+  IMeeting, IMeetingAttendance, IMeetingDetail, IMeetingMessage, IMeetingSessionPath, IMeetingStats,
+} from "@/interfaces/meetings";
 
 import axiosApi, { http } from ".";
 
@@ -8,34 +10,21 @@ export const findMeetingsApi = (params: object) =>
 
 export const findMeetingStatsApi = () => http.get<IMeetingStats>("v1/admin/meetings/stats");
 
-export const findMeetingByIdApi = async (id: number) => {
-  const response = await axiosApi.get(`v1/admin/meetings/${id}`);
-  return response;
-};
+export const findMeetingByIdApi = (id: number) => http.get<IMeetingDetail>(`v1/admin/meetings/${id}`);
 
-export const findMeetingAttendanceApi = async ({ meetingId, sessionId }: IMeetingSessionPath) => {
-  const response = await axiosApi.get(`v1/admin/meetings/${meetingId}/sessions/${sessionId}/attendance`);
-  return response;
-};
+const sessionUrl = ({ meetingId, sessionId }: IMeetingSessionPath) =>
+  `v1/admin/meetings/${meetingId}/sessions/${sessionId}`;
+
+export const findMeetingAttendanceApi = (path: IMeetingSessionPath) =>
+  http.get<IMeetingAttendance[]>(`${sessionUrl(path)}/attendance`);
 
 // Resolves to the CSV file itself: the response interceptor already unwraps the body
-export const exportMeetingAttendanceApi = async ({ meetingId, sessionId }: IMeetingSessionPath) => {
-  const response = await axiosApi.get<Blob, Blob>(
-    `v1/admin/meetings/${meetingId}/sessions/${sessionId}/attendance/export`, { responseType: "blob" });
-  return response;
-};
+export const exportMeetingAttendanceApi = (path: IMeetingSessionPath) =>
+  axiosApi.get<Blob, Blob>(`${sessionUrl(path)}/attendance/export`, { responseType: "blob" });
 
-export const findMeetingMessagesApi = async ({ meetingId, sessionId }: IMeetingSessionPath) => {
-  const response = await axiosApi.get(`v1/admin/meetings/${meetingId}/sessions/${sessionId}/messages`);
-  return response;
-};
+export const findMeetingMessagesApi = (path: IMeetingSessionPath) =>
+  http.get<IMeetingMessage[]>(`${sessionUrl(path)}/messages`);
 
-export const endMeetingApi = async (id: number) => {
-  const response = await axiosApi.post(`v1/admin/meetings/${id}/end`);
-  return response;
-};
+export const endMeetingApi = (id: number) => http.post<null>(`v1/admin/meetings/${id}/end`);
 
-export const deleteMeetingApi = async (id: number) => {
-  const response = await axiosApi.delete(`v1/admin/meetings/${id}`);
-  return response;
-};
+export const deleteMeetingApi = (id: number) => http.delete<null>(`v1/admin/meetings/${id}`);

@@ -1,224 +1,194 @@
 <template>
-  <div class="flex p-8 flex-col flex-1 gap-6">
-    <router-link to="/meetings" class="flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900 w-fit">
-      <ChevronLeft class="size-4" /> Meetings
+  <div class="flex flex-col gap-4 p-4 lg:p-8">
+    <router-link to="/meetings" class="flex w-fit items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900">
+      <ChevronLeft class="size-4" aria-hidden="true" /> Cuộc họp
     </router-link>
 
-    <p v-if="!detail" class="py-16 text-center text-neutral-400">{{ loadError || 'Loading...' }}</p>
+    <div v-if="!detail" class="py-16 text-center text-neutral-500" :role="error ? 'alert' : 'status'">
+      <p>{{ isMissing ? 'Không tìm thấy cuộc họp này. Có thể nó đã bị xoá.' : error || 'Đang tải…' }}</p>
+      <Button v-if="error && !isMissing" variant="outline" size="sm" class="mt-3" @click="load">Thử lại</Button>
+    </div>
 
     <template v-else>
-      <Card class="shadow-sm p-6 gap-6">
-        <div class="flex justify-between items-start gap-4">
-          <div class="flex flex-col gap-1 min-w-0">
-            <div class="flex items-center gap-3">
-              <h1 class="font-bold text-2xl leading-8 break-words min-w-0">{{ detail.meeting.title }}</h1>
+      <section class="flex flex-col gap-6 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex min-w-0 flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-3">
+              <h1 class="min-w-0 break-words text-2xl font-bold leading-8">{{ detail.meeting.title }}</h1>
               <MeetingStatusBadge :live="detail.meeting.live" />
             </div>
-            <p v-if="detail.meeting.description" class="text-neutral-500 text-sm whitespace-pre-line break-words">
+            <p v-if="detail.meeting.description" class="whitespace-pre-line break-words text-sm text-neutral-600">
               {{ detail.meeting.description }}
             </p>
             <div class="flex items-center gap-1 text-sm">
-              <span class="font-mono text-neutral-600">{{ detail.meeting.joinUrl }}</span>
-              <Button variant="ghost" size="icon" class="size-7 text-neutral-500" title="Copy link"
-                aria-label="Copy link" @click="copyLink">
+              <span class="min-w-0 break-all font-mono text-neutral-600">{{ detail.meeting.joinUrl }}</span>
+              <Button variant="ghost" size="icon" class="size-7 text-neutral-500" title="Sao chép liên kết"
+                aria-label="Sao chép liên kết" @click="copyLink">
                 <Copy class="size-3.5" />
               </Button>
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <ConfirmDialog v-if="detail.meeting.live && canEdit" title="End this meeting?"
-              description="Everyone in the call will be disconnected." confirmText="End meeting" @confirm="handleEnd">
-              <Button variant="outline" size="sm" class="gap-2 text-amber-600">
-                <PhoneOff class="size-4" /> End
-              </Button>
-            </ConfirmDialog>
-            <ConfirmDialog v-if="canDelete" title="Delete this meeting?" :description="DELETE_MEETING_DESCRIPTION"
-              @confirm="handleDelete">
-              <Button variant="outline" size="sm" class="gap-2 text-[#e7000b]">
-                <Trash2 class="size-4" /> Delete
-              </Button>
-            </ConfirmDialog>
+          <div class="flex shrink-0 items-center gap-2">
+            <Button v-if="detail.meeting.live && can(PERMISSIONS.EDIT_MEETINGS)" variant="outline" size="sm"
+              class="text-amber-700" @click="askEnd">
+              <PhoneOff class="size-4" aria-hidden="true" /> Kết thúc
+            </Button>
+            <Button v-if="can(PERMISSIONS.DELETE_MEETINGS)" variant="outline" size="sm" class="text-red-600"
+              @click="askDelete">
+              <Trash2 class="size-4" aria-hidden="true" /> Xoá
+            </Button>
           </div>
         </div>
 
-        <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-          <div v-for="item in information" :key="item.label" class="flex flex-col gap-0.5 min-w-0">
-            <dt class="text-neutral-500 text-xs">{{ item.label }}</dt>
-            <dd class="font-medium text-neutral-900 break-words">{{ item.value }}</dd>
+        <dl class="grid grid-cols-2 gap-4 text-sm lg:grid-cols-4">
+          <div v-for="item in information" :key="item.label" class="flex min-w-0 flex-col gap-0.5">
+            <dt class="text-xs text-neutral-500">{{ item.label }}</dt>
+            <dd class="break-words font-medium text-neutral-900">{{ item.value }}</dd>
           </div>
         </dl>
 
-        <ul class="flex flex-wrap gap-2" aria-label="Meeting settings">
+        <ul class="flex flex-wrap gap-2" aria-label="Cài đặt cuộc họp">
           <li v-for="setting in settings" :key="setting.label"
             class="flex items-center gap-1 rounded-full border border-neutral-200 px-2.5 py-1 text-xs"
-            :class="setting.isOn ? 'text-neutral-800' : 'text-neutral-400'">
-            <Check v-if="setting.isOn" class="size-3 text-emerald-600" />
-            <X v-else class="size-3" />
-            {{ setting.label }}<span class="sr-only">: {{ setting.isOn ? 'on' : 'off' }}</span>
+            :class="setting.isOn ? 'text-neutral-800' : 'text-neutral-500'">
+            <component :is="setting.isOn ? Check : X" class="size-3" :class="{ 'text-emerald-600': setting.isOn }"
+              aria-hidden="true" />
+            {{ setting.label }}<span class="sr-only">: {{ setting.isOn ? 'bật' : 'tắt' }}</span>
           </li>
         </ul>
-      </Card>
+      </section>
 
-      <div class="flex flex-col gap-4">
-        <div role="tablist" class="flex gap-1 border-b border-neutral-200">
-          <button v-for="tab in tabs" :key="tab.key" role="tab" type="button" :aria-selected="activeTab === tab.key"
-            class="px-4 py-2 -mb-px text-sm font-medium border-b-2 transition-colors"
-            :class="activeTab === tab.key ? 'border-[#1877F2] text-[#1877F2]' : 'border-transparent text-neutral-500 hover:text-neutral-900'"
-            @click="activeTab = tab.key">
-            {{ tab.label }}
-          </button>
-        </div>
-
-        <MeetingSessions v-if="activeTab === 'sessions'" :meeting="detail.meeting" :sessions="detail.sessions" />
-
-        <Card v-else-if="activeTab === 'invitees'" class="shadow-sm p-6">
-          <Table>
-            <TableHeader>
-              <TableRow class="border-neutral-200 border-solid">
-                <TableHead class="text-neutral-500">Name</TableHead>
-                <TableHead class="text-neutral-500">Email</TableHead>
-                <TableHead class="text-neutral-500">Role</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="invitee in detail.invitees" :key="invitee.userId" class="border-neutral-200 border-solid">
-                <TableCell class="font-medium">{{ invitee.fullName }}</TableCell>
-                <TableCell class="text-neutral-500">{{ invitee.email }}</TableCell>
-                <TableCell>{{ invitee.role === 'CO_HOST' ? 'Co-host' : 'Invitee' }}</TableCell>
-              </TableRow>
-              <TableRow v-if="detail.invitees.length === 0">
-                <TableCell colspan="3" class="text-center py-8 text-neutral-400">Nobody was invited.</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </Card>
-
-        <MeetingRecordingsTable v-else :meetingCode="detail.meeting.code" />
-      </div>
+      <DetailTabs :tabs="tabs">
+        <template #sessions>
+          <MeetingSessions :key="detail.meeting.id" :meeting="detail.meeting" :sessions="detail.sessions" />
+        </template>
+        <template #invitees>
+          <StaticTable :rows="detail.invitees" :columns="INVITEE_COLUMNS" emptyText="Không mời ai.">
+            <template #cell-fullName="{ row }"><span class="font-medium">{{ row.fullName }}</span></template>
+            <template #cell-role="{ row }">{{ row.role === 'CO_HOST' ? 'Đồng chủ phòng' : 'Người được mời' }}</template>
+          </StaticTable>
+        </template>
+        <template #recordings>
+          <MeetingRecordingsTable :key="detail.meeting.code" :meetingCode="detail.meeting.code" />
+        </template>
+      </DetailTabs>
     </template>
+
+    <ConfirmDialog v-model:open="isConfirmOpen" v-bind="confirmation" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useStore } from 'vuex';
-import { toast } from 'vue-sonner';
 import { Check, ChevronLeft, Copy, PhoneOff, Trash2, X } from 'lucide-vue-next';
+import { toast } from 'vue-sonner';
 
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { deleteMeetingApi, endMeetingApi, findMeetingByIdApi } from '@/apis/meetings';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
-import MeetingRecordingsTable from '@/views/meetingRecordings/MeetingRecordingsTable.vue';
+import DetailTabs from '@/components/common/DetailTabs.vue';
+import StaticTable from '@/components/common/StaticTable.vue';
+import { Button } from '@/components/ui/button';
+import { useAccount } from '@/composables/useAccount';
+import { useConfirmation } from '@/composables/useConfirmation';
+import { useRemote } from '@/composables/useRemote';
+import type { MeetingAccessType } from '@/interfaces/meetings';
+import type { IColumn, ITab } from '@/interfaces/ui';
+import { formatDateTime } from '@/utils/format';
+import { PERMISSIONS } from '@/utils/permission';
+import MeetingRecordingsTable from './MeetingRecordingsTable.vue';
 import MeetingSessions from './MeetingSessions.vue';
 import MeetingStatusBadge from './MeetingStatusBadge.vue';
-import { DELETE_MEETING_DESCRIPTION } from './constants';
-
-import type { IMeetingDetail, MeetingAccessType } from '@/interfaces/meetings';
-import { formatDateTime } from '@/utils/format';
-import { getMeetingErrorMessage } from '@/utils/meetingError';
-import { hasPermission, PERMISSIONS } from '@/utils/permission';
+import { DELETE_MEETING_DESCRIPTION, END_MEETING_DESCRIPTION } from './constants';
 
 const ACCESS_TYPES: Record<MeetingAccessType, string> = {
-  OPEN: 'Open to anyone with the link',
-  TRUSTED: 'Group members and invited people',
-  RESTRICTED: 'Invited people only',
+  OPEN: 'Ai có liên kết cũng vào được',
+  TRUSTED: 'Thành viên nhóm và người được mời',
+  RESTRICTED: 'Chỉ người được mời',
 };
+const INVITEE_COLUMNS: IColumn[] = [
+  { key: 'fullName', label: 'Họ tên' },
+  { key: 'email', label: 'Email' },
+  { key: 'role', label: 'Vai trò' },
+];
 
-const store = useStore();
 const route = useRoute();
 const router = useRouter();
+const { can } = useAccount();
 
 const meetingId = computed(() => Number(route.params.id));
-const activeTab = ref<'sessions' | 'invitees' | 'recordings'>('sessions');
-const loadError = ref('');
+const { data: detail, error, isMissing, load, clear } = useRemote(() => findMeetingByIdApi(meetingId.value));
 
-const account = computed(() => store.state.accounts.loggedInAccount);
-const canEdit = computed(() => hasPermission(account.value, PERMISSIONS.EDIT_MEETINGS));
-const canDelete = computed(() => hasPermission(account.value, PERMISSIONS.DELETE_MEETINGS));
-const canViewRecordings = computed(() => hasPermission(account.value, PERMISSIONS.VIEW_RECORDINGS));
+watch(meetingId, (id) => {
+  if (!id) return;
+  // Never show the previous meeting while this one loads
+  clear();
+  load();
+}, { immediate: true });
+watch(error, (message) => { if (message && detail.value) toast.error(message); });
 
-const detail = computed<IMeetingDetail | null>(() => store.state.meetings.meetingDetail);
-
-const tabs = computed(() => [
-  { key: 'sessions' as const, label: `Sessions (${detail.value?.sessions.length ?? 0})` },
-  { key: 'invitees' as const, label: `Invitees (${detail.value?.invitees.length ?? 0})` },
-  ...(canViewRecordings.value ? [{ key: 'recordings' as const, label: 'Recordings' }] : []),
+const tabs = computed<ITab[]>(() => [
+  { key: 'sessions', label: 'Các buổi', count: detail.value?.sessions.length },
+  { key: 'invitees', label: 'Người được mời', count: detail.value?.invitees.length },
+  { key: 'recordings', label: 'Bản ghi', permissions: [PERMISSIONS.VIEW_RECORDINGS] },
 ]);
 
 const information = computed(() => {
   const meeting = detail.value!.meeting;
   return [
-    { label: 'Code', value: meeting.code },
-    { label: 'Host', value: meeting.hostName },
-    { label: 'Group', value: meeting.groupName ?? '—' },
-    { label: 'Access', value: ACCESS_TYPES[meeting.accessType] },
-    { label: 'Scheduled start', value: formatDateTime(meeting.scheduledStartAt) },
-    { label: 'Scheduled end', value: formatDateTime(meeting.scheduledEndAt) },
-    { label: 'Created', value: formatDateTime(meeting.createdAt) },
-    { label: 'Last session', value: formatDateTime(meeting.lastSessionAt) },
+    { label: 'Mã phòng', value: meeting.code },
+    { label: 'Chủ phòng', value: meeting.hostName },
+    { label: 'Nhóm', value: meeting.groupName ?? '—' },
+    { label: 'Ai được vào', value: ACCESS_TYPES[meeting.accessType] },
+    { label: 'Lịch bắt đầu', value: formatDateTime(meeting.scheduledStartAt) },
+    { label: 'Lịch kết thúc', value: formatDateTime(meeting.scheduledEndAt) },
+    { label: 'Ngày tạo', value: formatDateTime(meeting.createdAt) },
+    { label: 'Buổi gần nhất', value: formatDateTime(meeting.lastSessionAt) },
   ];
 });
 
 const settings = computed(() => {
   const meeting = detail.value!.meeting;
   return [
-    { label: 'Host must join first', isOn: meeting.hostMustJoinFirst },
-    { label: 'Mute on entry', isOn: meeting.muteOnEntry },
-    { label: 'Screen share', isOn: meeting.allowScreenShare },
-    { label: 'Chat', isOn: meeting.allowChat },
-    { label: 'Reactions', isOn: meeting.allowReactions },
-    { label: 'Microphone', isOn: meeting.allowMicrophone },
-    { label: 'Camera', isOn: meeting.allowCamera },
+    { label: 'Chủ phòng phải vào trước', isOn: meeting.hostMustJoinFirst },
+    { label: 'Tắt mic khi vào', isOn: meeting.muteOnEntry },
+    { label: 'Chia sẻ màn hình', isOn: meeting.allowScreenShare },
+    { label: 'Nhắn tin', isOn: meeting.allowChat },
+    { label: 'Thả biểu cảm', isOn: meeting.allowReactions },
+    { label: 'Bật mic', isOn: meeting.allowMicrophone },
+    { label: 'Bật camera', isOn: meeting.allowCamera },
   ];
 });
-
-const fetchDetail = async () => {
-  try {
-    await store.dispatch('meetings/findMeetingByIdAction', meetingId.value);
-  } catch (error) {
-    loadError.value = getMeetingErrorMessage(error, 'Failed to load the meeting.');
-    if (detail.value) {
-      toast.error(loadError.value);
-    }
-  }
-};
-
-watch(meetingId, () => {
-  // Never show the previous meeting while this one loads
-  store.commit('meetings/setMeetingDetailMutation', null);
-  loadError.value = '';
-  fetchDetail();
-}, { immediate: true });
 
 const copyLink = async () => {
   try {
     await navigator.clipboard.writeText(detail.value!.meeting.joinUrl);
-    toast.success('Link copied.');
+    toast.success('Đã sao chép liên kết');
   } catch {
-    toast.error('Could not copy the link.');
+    toast.error('Không sao chép được liên kết.');
   }
 };
 
-const handleEnd = async () => {
-  try {
-    await store.dispatch('meetings/endMeetingAction', meetingId.value);
-    toast.success('Meeting ended successfully.');
-  } catch (error) {
-    toast.error(getMeetingErrorMessage(error, 'Failed to end the meeting.'));
-  }
-  fetchDetail();
-};
-
-const handleDelete = async () => {
-  try {
-    await store.dispatch('meetings/deleteMeetingAction', meetingId.value);
-    toast.success('Meeting deleted successfully.');
+const { isOpen: isConfirmOpen, confirmation, ask } = useConfirmation();
+const askEnd = () => ask({
+  title: 'Kết thúc cuộc họp này?', description: END_MEETING_DESCRIPTION, confirmText: 'Kết thúc', dangerous: true,
+  action: async () => {
+    // Loads again after an error too: somebody else may have ended it
+    try {
+      await endMeetingApi(meetingId.value);
+      toast.success('Đã kết thúc cuộc họp');
+    } finally {
+      load();
+    }
+  },
+});
+const askDelete = () => ask({
+  title: 'Xoá cuộc họp này?', description: DELETE_MEETING_DESCRIPTION, confirmText: 'Xoá', dangerous: true,
+  action: async () => {
+    await deleteMeetingApi(meetingId.value);
+    toast.success('Đã xoá cuộc họp');
     router.push('/meetings');
-  } catch (error) {
-    toast.error(getMeetingErrorMessage(error, 'Failed to delete the meeting.'));
-  }
-};
+  },
+});
 </script>

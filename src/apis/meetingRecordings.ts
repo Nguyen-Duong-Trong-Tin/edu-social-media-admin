@@ -1,17 +1,13 @@
-import axiosApi from ".";
-import type { IMeetingRecordingsFind } from "@/interfaces/meetingRecordings";
+import type { IResponseSpecification } from "@/interfaces";
+import type { IMeetingRecording, IPlaybackUrl } from "@/interfaces/meetingRecordings";
 
-export const findMeetingRecordingsApi = async (params: IMeetingRecordingsFind) => {
-  const response = await axiosApi.get("v1/admin/meeting-recordings", { params });
-  return response;
-};
+import { http } from ".";
 
-export const findMeetingRecordingPlaybackUrlApi = async (id: number, download: boolean) => {
-  const response = await axiosApi.get(`v1/admin/meeting-recordings/${id}/playback-url`, { params: { download } });
-  return response;
-};
+export const findMeetingRecordingsApi = (params: object) =>
+  http.get<IResponseSpecification<IMeetingRecording[]>>("v1/admin/meeting-recordings", params);
 
-export const deleteMeetingRecordingApi = async (id: number) => {
-  const response = await axiosApi.delete(`v1/admin/meeting-recordings/${id}`);
-  return response;
-};
+// The link expires: ask for it when it is needed
+export const findPlaybackUrlApi = (id: number, download = false) =>
+  http.get<IPlaybackUrl>(`v1/admin/meeting-recordings/${id}/playback-url`, { download });
+
+export const deleteMeetingRecordingApi = (id: number) => http.delete<null>(`v1/admin/meeting-recordings/${id}`);

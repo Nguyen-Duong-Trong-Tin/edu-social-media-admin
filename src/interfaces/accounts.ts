@@ -1,5 +1,3 @@
-import type { ISpecification } from ".";
-
 export interface IAccount {
   id: number;
   fullName: string;
@@ -7,28 +5,20 @@ export interface IAccount {
   avatar: string | null;
   isActive: boolean;
   roleId: number;
+  roleName: string;
   createdAt: string;
   updatedAt: string;
 }
 
 // Logged-in account from /v1/admin/auth/me
 export interface IAccountMe extends IAccount {
-  roleName: string;
   permissions: string[];
-}
-
-export interface IAccountsFind extends ISpecification {
-  fullName?: string;
-  userName?: string;
-  isActive?: boolean;
-  roleId?: number;
-  roleName?: string;
 }
 
 export interface IAccountCreate {
   fullName: string;
   userName: string;
-  password?: string;
+  password: string;
   roleId: number;
 }
 
@@ -38,7 +28,5 @@ export interface IAccountUpdate {
 }
 
 export interface IAccountsState {
-  accounts: IAccount[];
-  totalPages: number;
   loggedInAccount: IAccountMe | null;
 }

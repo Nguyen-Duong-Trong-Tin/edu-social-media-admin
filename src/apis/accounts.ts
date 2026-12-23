@@ -1,22 +1,23 @@
-import axiosApi from ".";
-import type { IAccountCreate, IAccountsFind, IAccountUpdate } from "@/interfaces/accounts";
+import type { IResponseSpecification } from "@/interfaces";
+import type { IAccount, IAccountCreate, IAccountUpdate } from "@/interfaces/accounts";
 
-export const findAccountsApi = async (params: IAccountsFind) => {
-  const response = await axiosApi.get("v1/admin/accounts", { params });
-  return response;
-};
+import { http } from ".";
 
-export const createAccountApi = async (payload: IAccountCreate) => {
-  const response = await axiosApi.post("v1/admin/accounts", payload);
-  return response;
-};
+export const findAccountsApi = (params?: object) =>
+  http.get<IResponseSpecification<IAccount[]>>("v1/admin/accounts", params);
 
-export const updateAccountApi = async (id: number, payload: IAccountUpdate) => {
-  const response = await axiosApi.patch(`v1/admin/accounts/${id}`, payload);
-  return response;
-};
+export const findAccountByIdApi = (id: number) => http.get<IAccount>(`v1/admin/accounts/${id}`);
 
-export const deleteAccountApi = async (id: number) => {
-  const response = await axiosApi.delete(`v1/admin/accounts/${id}`);
-  return response;
-};
+export const createAccountApi = (payload: IAccountCreate) => http.post<IAccount>("v1/admin/accounts", payload);
+
+export const updateAccountApi = (id: number, payload: IAccountUpdate) =>
+  http.patch<IAccount>(`v1/admin/accounts/${id}`, payload);
+
+export const deleteAccountApi = (id: number) => http.delete<null>(`v1/admin/accounts/${id}`);
+
+export const lockAccountApi = (id: number) => http.post<IAccount>(`v1/admin/accounts/${id}/lock`);
+
+export const unlockAccountApi = (id: number) => http.post<IAccount>(`v1/admin/accounts/${id}/unlock`);
+
+export const resetAccountPasswordApi = (id: number) =>
+  http.post<{ temporaryPassword: string }>(`v1/admin/accounts/${id}/reset-password`);

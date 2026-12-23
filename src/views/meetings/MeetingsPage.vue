@@ -3,7 +3,7 @@
     <PageHeader title="Cuộc họp" />
     <DetailTabs :tabs="tabs">
       <template #meetings><MeetingsTable /></template>
-      <template #recordings><MeetingRecordingsView /></template>
+      <template #recordings><MeetingRecordingsTable /></template>
     </DetailTabs>
   </div>
 </template>
@@ -13,7 +13,7 @@ import DetailTabs from '@/components/common/DetailTabs.vue';
 import PageHeader from '@/components/common/PageHeader.vue';
 import type { ITab } from '@/interfaces/ui';
 import { PERMISSIONS } from '@/utils/permission';
-import MeetingRecordingsView from '@/views/meetingRecordings/MeetingRecordingsView.vue';
+import MeetingRecordingsTable from './MeetingRecordingsTable.vue';
 import MeetingsTable from './MeetingsTable.vue';
 
 const tabs: ITab[] = [

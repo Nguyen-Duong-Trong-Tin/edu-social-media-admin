@@ -100,7 +100,3 @@ export interface IMeetingStats {
   recordingsBytes: number;
   daily: IMeetingStatsDay[];
 }
-
-export interface IMeetingsState {
-  meetingDetail: IMeetingDetail | null;
-}

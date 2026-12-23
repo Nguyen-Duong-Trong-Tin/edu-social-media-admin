@@ -1,5 +1,3 @@
-import type { ISpecification } from ".";
-
 export type MeetingRecordingStatus = 'STARTING' | 'RECORDING' | 'READY' | 'FAILED';
 
 export interface IMeetingRecording {
@@ -19,20 +17,7 @@ export interface IMeetingRecording {
   createdAt: string;
 }
 
-export interface IMeetingRecordingsFind extends ISpecification {
-  meetingCode?: string;
-  status?: MeetingRecordingStatus;
-  // Days (YYYY-MM-DD) the recording was made, both included
-  from?: string;
-  to?: string;
-}
-
 export interface IPlaybackUrl {
   url: string;
   expiresAt: string;
-}
-
-export interface IMeetingRecordingsState {
-  meetingRecordings: IMeetingRecording[];
-  totalPages: number;
 }

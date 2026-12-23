@@ -1,134 +1,112 @@
 <template>
-  <Card class="shadow-sm p-6">
-    <Table>
-      <TableHeader>
-        <TableRow class="border-neutral-200 border-solid">
-          <TableHead class="text-neutral-500">Started</TableHead>
-          <TableHead class="text-neutral-500">Ended</TableHead>
-          <TableHead class="text-neutral-500">Duration</TableHead>
-          <TableHead class="text-neutral-500">Started by</TableHead>
-          <TableHead class="text-neutral-500 text-right">Participants</TableHead>
-          <TableHead class="text-neutral-500 text-right">Recordings</TableHead>
-          <TableHead class="text-neutral-500 text-right">Details</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        <TableRow v-for="session in sessions" :key="session.id"
-          class="border-neutral-200 border-solid cursor-pointer hover:bg-neutral-50"
-          :class="{ 'bg-[#1877F2]/5': session.id === selectedId }" @click="select(session.id)">
-          <TableCell class="whitespace-nowrap">{{ formatDateTime(session.startedAt) }}</TableCell>
-          <TableCell class="whitespace-nowrap">
-            <MeetingStatusBadge v-if="!session.endedAt" live />
-            <template v-else>{{ formatDateTime(session.endedAt) }}</template>
-          </TableCell>
-          <TableCell>{{ formatDuration(session.durationSeconds) }}</TableCell>
-          <TableCell>{{ session.startedByName ?? '—' }}</TableCell>
-          <TableCell class="text-right">{{ session.participantCount }}</TableCell>
-          <TableCell class="text-right">{{ session.recordingCount }}</TableCell>
-          <TableCell class="text-right">
-            <Button variant="ghost" size="sm" class="text-[#1877F2]" :aria-pressed="session.id === selectedId"
-              @click.stop="select(session.id)">
-              Attendance
-            </Button>
-          </TableCell>
-        </TableRow>
-        <TableRow v-if="sessions.length === 0">
-          <TableCell colspan="7" class="text-center py-8 text-neutral-400">This meeting was never held.</TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
-  </Card>
-
-  <Card v-if="selected" class="shadow-sm p-6 gap-4">
-    <div class="flex justify-between items-center gap-2">
-      <h2 class="font-semibold text-base">Session of {{ formatDateTime(selected.startedAt) }}</h2>
-      <div class="flex gap-2">
-        <Button variant="outline" size="sm" class="gap-2" :class="{ 'bg-neutral-100': isChatShown }"
-          @click="isChatShown = !isChatShown">
-          <MessageSquare class="size-4" /> {{ isChatShown ? 'Show attendance' : 'Show chat log' }}
+  <div class="flex flex-col gap-4">
+    <StaticTable :rows="sessions" :columns="SESSION_COLUMNS" emptyText="Cuộc họp này chưa diễn ra buổi nào."
+      :isSelected="(session) => session.id === selectedId" :onRowClick="(session) => select(session.id)">
+      <template #cell-startedAt="{ row }">
+        <span class="whitespace-nowrap">{{ formatDateTime(row.startedAt) }}</span>
+      </template>
+      <template #cell-endedAt="{ row }">
+        <MeetingStatusBadge v-if="!row.endedAt" live />
+        <span v-else class="whitespace-nowrap">{{ formatDateTime(row.endedAt) }}</span>
+      </template>
+      <template #cell-durationSeconds="{ row }">{{ formatDuration(row.durationSeconds) }}</template>
+      <template #cell-details="{ row }">
+        <Button variant="ghost" size="sm" class="text-primary" :aria-pressed="row.id === selectedId"
+          @click.stop="select(row.id)">
+          Điểm danh
         </Button>
-        <Button variant="outline" size="sm" class="gap-2" :disabled="isExporting" @click="exportCsv">
-          <Download class="size-4" /> Export CSV
-        </Button>
-      </div>
-    </div>
+      </template>
+    </StaticTable>
 
-    <p v-if="isLoading" class="py-8 text-center text-neutral-400 text-sm">Loading...</p>
-
-    <ul v-else-if="isChatShown" class="flex flex-col gap-3 max-h-96 overflow-y-auto">
-      <li v-for="message in messages" :key="message.id" class="text-sm">
-        <div class="flex items-baseline gap-2">
-          <span class="font-medium">{{ message.fullName }}</span>
-          <span class="text-neutral-400 text-xs">{{ formatDateTime(message.createdAt) }}</span>
-          <Badge v-if="message.deleted" variant="destructive">Deleted</Badge>
+    <section v-if="selected" class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-semibold">Buổi {{ formatDateTime(selected.startedAt) }}</h2>
+        <div class="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" @click="isChatShown = !isChatShown">
+            <MessageSquare class="size-4" aria-hidden="true" /> {{ isChatShown ? 'Xem điểm danh' : 'Xem tin nhắn' }}
+          </Button>
+          <Button variant="outline" size="sm" :disabled="isBusy" @click="exportCsv">
+            <Download class="size-4" aria-hidden="true" /> Xuất CSV
+          </Button>
         </div>
-        <p class="whitespace-pre-line break-words text-neutral-700" :class="{ 'line-through': message.deleted }">
-          {{ message.content }}
-        </p>
-      </li>
-      <li v-if="messages.length === 0" class="py-8 text-center text-neutral-400 text-sm">No messages were sent.</li>
-    </ul>
+      </div>
 
-    <Table v-else>
-      <TableHeader>
-        <TableRow class="border-neutral-200 border-solid">
-          <TableHead class="text-neutral-500">Name</TableHead>
-          <TableHead class="text-neutral-500">Email</TableHead>
-          <TableHead class="text-neutral-500">First joined</TableHead>
-          <TableHead class="text-neutral-500">Last left</TableHead>
-          <TableHead class="text-neutral-500">Total time</TableHead>
-          <TableHead class="text-neutral-500 text-right">Joins</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        <TableRow v-for="item in attendance" :key="item.userId" class="border-neutral-200 border-solid">
-          <TableCell class="font-medium">{{ item.fullName }}</TableCell>
-          <TableCell class="text-neutral-500">{{ item.email }}</TableCell>
-          <TableCell class="whitespace-nowrap">{{ formatDateTime(item.firstJoinedAt) }}</TableCell>
-          <TableCell class="whitespace-nowrap">
-            {{ item.lastLeftAt ? formatDateTime(item.lastLeftAt) : 'In the call' }}
-          </TableCell>
-          <TableCell>{{ formatDuration(item.totalSeconds) }}</TableCell>
-          <TableCell class="text-right">{{ item.joinCount }}</TableCell>
-        </TableRow>
-        <TableRow v-if="attendance.length === 0">
-          <TableCell colspan="6" class="text-center py-8 text-neutral-400">Nobody joined this session.</TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
-  </Card>
+      <p v-if="isLoading" class="py-8 text-center text-sm text-neutral-500">Đang tải…</p>
+
+      <ul v-else-if="isChatShown"
+        class="flex max-h-96 flex-col gap-3 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+        <li v-for="message in messages" :key="message.id" class="text-sm">
+          <div class="flex items-baseline gap-2">
+            <span class="font-medium">{{ message.fullName }}</span>
+            <span class="text-xs text-neutral-500">{{ formatDateTime(message.createdAt) }}</span>
+            <StatusBadge v-if="message.deleted" status="danger" text="Đã xoá" />
+          </div>
+          <p class="whitespace-pre-line break-words text-neutral-700" :class="{ 'line-through': message.deleted }">
+            {{ message.content }}
+          </p>
+        </li>
+        <li v-if="!messages.length" class="py-8 text-center text-sm text-neutral-500">Không có tin nhắn nào.</li>
+      </ul>
+
+      <StaticTable v-else :rows="attendance" :columns="ATTENDANCE_COLUMNS" emptyText="Không ai vào buổi này.">
+        <template #cell-fullName="{ row }"><span class="font-medium">{{ row.fullName }}</span></template>
+        <template #cell-firstJoinedAt="{ row }">
+          <span class="whitespace-nowrap">{{ formatDateTime(row.firstJoinedAt) }}</span>
+        </template>
+        <template #cell-lastLeftAt="{ row }">
+          <span class="whitespace-nowrap">{{ row.lastLeftAt ? formatDateTime(row.lastLeftAt) : 'Đang trong phòng' }}</span>
+        </template>
+        <template #cell-totalSeconds="{ row }">{{ formatDuration(row.totalSeconds) }}</template>
+      </StaticTable>
+    </section>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useStore } from 'vuex';
-import { toast } from 'vue-sonner';
 import { Download, MessageSquare } from 'lucide-vue-next';
+import { toast } from 'vue-sonner';
 
-import { Badge } from '@/components/ui/badge';
+import { exportMeetingAttendanceApi, findMeetingAttendanceApi, findMeetingMessagesApi } from '@/apis/meetings';
+import StaticTable from '@/components/common/StaticTable.vue';
+import StatusBadge from '@/components/common/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useBusyAction } from '@/composables/useBusyAction';
+import type { IMeeting, IMeetingAttendance, IMeetingMessage, IMeetingSession } from '@/interfaces/meetings';
+import type { IColumn } from '@/interfaces/ui';
+import { downloadBlob } from '@/utils/download';
+import { getErrorMessage } from '@/utils/errorMessage';
+import { formatDateTime, formatDuration } from '@/utils/format';
 import MeetingStatusBadge from './MeetingStatusBadge.vue';
 
-import type { IMeeting, IMeetingAttendance, IMeetingMessage, IMeetingSession } from '@/interfaces/meetings';
-import { downloadBlob } from '@/utils/download';
-import { formatDateTime, formatDuration } from '@/utils/format';
-import { getMeetingErrorMessage } from '@/utils/meetingError';
+const SESSION_COLUMNS: IColumn[] = [
+  { key: 'startedAt', label: 'Bắt đầu' },
+  { key: 'endedAt', label: 'Kết thúc' },
+  { key: 'durationSeconds', label: 'Thời lượng' },
+  { key: 'startedByName', label: 'Người bắt đầu' },
+  { key: 'participantCount', label: 'Số người', class: 'text-right' },
+  { key: 'recordingCount', label: 'Bản ghi', class: 'text-right' },
+  { key: 'details', label: 'Chi tiết', class: 'text-right' },
+];
+const ATTENDANCE_COLUMNS: IColumn[] = [
+  { key: 'fullName', label: 'Họ tên' },
+  { key: 'email', label: 'Email' },
+  { key: 'firstJoinedAt', label: 'Vào lần đầu' },
+  { key: 'lastLeftAt', label: 'Rời lần cuối' },
+  { key: 'totalSeconds', label: 'Tổng thời gian' },
+  { key: 'joinCount', label: 'Số lần vào', class: 'text-right' },
+];
 
 const props = defineProps<{
   meeting: IMeeting;
   sessions: IMeetingSession[];
 }>();
 
-const store = useStore();
-
 const selectedId = ref<number | null>(null);
 const attendance = ref<IMeetingAttendance[]>([]);
 const messages = ref<IMeetingMessage[]>([]);
 const isChatShown = ref(false);
 const isLoading = ref(false);
-const isExporting = ref(false);
 
 const selected = computed(() => props.sessions.find((session) => session.id === selectedId.value));
 
@@ -137,37 +115,27 @@ const select = async (sessionId: number) => {
   isLoading.value = true;
   const path = { meetingId: props.meeting.id, sessionId };
   try {
-    const [people, chat] = await Promise.all([
-      store.dispatch('meetings/findMeetingAttendanceAction', path),
-      store.dispatch('meetings/findMeetingMessagesAction', path),
-    ]);
+    const [people, chat] = await Promise.all([findMeetingAttendanceApi(path), findMeetingMessagesApi(path)]);
     // Another session may have been chosen meanwhile
     if (selectedId.value === sessionId) {
-      attendance.value = people;
-      messages.value = chat;
+      attendance.value = people.data;
+      messages.value = chat.data;
       isLoading.value = false;
     }
   } catch (error) {
     if (selectedId.value === sessionId) {
       selectedId.value = null;
       isLoading.value = false;
-      toast.error(getMeetingErrorMessage(error, 'Failed to load the session.'));
+      toast.error(getErrorMessage(error, 'Không tải được buổi họp này.'));
     }
   }
 };
 
-const exportCsv = async () => {
+const { isBusy, run } = useBusyAction();
+const exportCsv = () => run(async () => {
   const session = selected.value!;
-  isExporting.value = true;
-  try {
-    const file = await store.dispatch('meetings/exportMeetingAttendanceAction',
-      { meetingId: props.meeting.id, sessionId: session.id });
-    const time = session.startedAt.slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
-    downloadBlob(file, `diem-danh-${props.meeting.code}-${time}.csv`);
-  } catch {
-    toast.error('Failed to export the attendance.');
-  } finally {
-    isExporting.value = false;
-  }
-};
+  const file = await exportMeetingAttendanceApi({ meetingId: props.meeting.id, sessionId: session.id });
+  const time = session.startedAt.slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+  downloadBlob(file, `diem-danh-${props.meeting.code}-${time}.csv`);
+});
 </script>

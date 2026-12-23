@@ -22,7 +22,7 @@
       <Button variant="ghost" size="sm" class="ml-auto" @click="clearSelection">Bỏ chọn</Button>
     </div>
 
-    <div class="overflow-x-auto border-t border-neutral-100" :aria-busy="list.isLoading">
+    <div class="relative overflow-x-auto border-t border-neutral-100" :aria-busy="list.isLoading">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-neutral-200 text-left text-neutral-500">
