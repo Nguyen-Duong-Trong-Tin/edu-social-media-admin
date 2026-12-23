@@ -61,6 +61,7 @@ export const PERMISSION_ROWS: IPermissionRow[] = [
   },
   { label: 'Nhật ký', view: PERMISSIONS.VIEW_AUDIT_LOGS },
   { label: 'Thùng rác', others: [{ code: PERMISSIONS.RESTORE_DATA, label: 'Xem và khôi phục' }] },
+  { label: 'Thông báo chung', others: [{ code: PERMISSIONS.MANAGE_ANNOUNCEMENTS, label: 'Xem và quản lý' }] },
 ];
 
 // They exist, but nothing in the admin app asks for them

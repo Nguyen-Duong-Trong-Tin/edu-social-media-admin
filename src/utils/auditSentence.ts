@@ -13,10 +13,10 @@ export interface IAuditSentence {
 // What the backend calls the fields that were changed, and the filters of an export
 const FIELD_LABELS: Record<string, string> = {
   avatar: 'ảnh đại diện', bio: 'giới thiệu', comment: 'nhận xét', content: 'nội dung', coverPhoto: 'ảnh bìa',
-  createdFrom: 'tạo từ ngày', createdTo: 'tạo đến ngày', deadline: 'hạn nộp', description: 'mô tả', email: 'email',
+  createdFrom: 'tạo từ ngày', createdTo: 'tạo đến ngày', deadline: 'hạn nộp', description: 'mô tả', email: 'email', endsAt: 'giờ kết thúc',
   fullName: 'họ tên', groupId: 'nhóm', groupTaskId: 'bài tập', groupTopicId: 'chủ đề', invitation: 'lời mời',
-  isActive: 'trạng thái', keyword: 'từ khoá', name: 'tên', password: 'mật khẩu', roleId: 'vai trò',
-  status: 'chế độ hiển thị', type: 'loại', userId: 'người dùng',
+  isActive: 'trạng thái', keyword: 'từ khoá', level: 'mức độ', name: 'tên', password: 'mật khẩu', roleId: 'vai trò',
+  startsAt: 'giờ bắt đầu', status: 'chế độ hiển thị', title: 'tiêu đề', type: 'loại', userId: 'người dùng',
 };
 
 const REPORT_ACTIONS: Record<string, string> = {

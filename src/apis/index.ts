@@ -81,6 +81,7 @@ export default axiosApi;
 export const http = {
   get: <T>(url: string, params?: object) => axiosApi.get(url, { params }) as unknown as Promise<IResponse<T>>,
   post: <T>(url: string, body?: object) => axiosApi.post(url, body) as unknown as Promise<IResponse<T>>,
+  put: <T>(url: string, body?: object) => axiosApi.put(url, body) as unknown as Promise<IResponse<T>>,
   patch: <T>(url: string, body?: object) => axiosApi.patch(url, body) as unknown as Promise<IResponse<T>>,
   delete: <T>(url: string) => axiosApi.delete(url) as unknown as Promise<IResponse<T>>,
 };

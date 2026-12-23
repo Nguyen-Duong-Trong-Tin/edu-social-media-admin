@@ -39,6 +39,7 @@ export const PERMISSIONS = {
   HANDLE_ABUSE_REPORTS: "PERM_HANDLE_ABUSE_REPORTS",
   VIEW_AUDIT_LOGS: "PERM_VIEW_AUDIT_LOGS",
   RESTORE_DATA: "PERM_RESTORE_DATA",
+  MANAGE_ANNOUNCEMENTS: "PERM_MANAGE_ANNOUNCEMENTS",
 } as const;
 
 // An empty code means nothing is required. The backend enforces permissions; this only hides what would fail.

@@ -14,6 +14,7 @@ export interface IMenuItem {
 
 export const SYSTEM_PERMISSIONS = [
   PERMISSIONS.VIEW_ACCOUNTS, PERMISSIONS.VIEW_ROLES, PERMISSIONS.VIEW_AUDIT_LOGS, PERMISSIONS.RESTORE_DATA,
+  PERMISSIONS.MANAGE_ANNOUNCEMENTS,
 ];
 
 // Grouped by what admins do, not by table. The router uses the same permissions

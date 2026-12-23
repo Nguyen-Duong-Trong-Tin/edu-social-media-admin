@@ -22,6 +22,7 @@ const MESSAGES: Record<string, string> = {
   MEETING_NOT_LIVE: 'Cuộc họp này đã kết thúc.',
   RECORDING_NOT_READY: 'Bản ghi này chưa sẵn sàng.',
   STORAGE_UNAVAILABLE: 'Kho lưu bản ghi đang gián đoạn. Vui lòng thử lại sau.',
+  END_BEFORE_START: 'Giờ kết thúc phải sau giờ bắt đầu.',
   NOT_FOUND: 'Không tìm thấy, có thể đã bị xoá.',
   FAILED: 'Có lỗi khi xử lý.',
   Forbidden: 'Bạn không có quyền làm việc này.',
@@ -41,9 +42,9 @@ const MESSAGES: Record<string, string> = {
 
 // What the backend calls a field or a thing, in lower case
 const NAMES: Record<string, string> = {
-  account: 'quản trị viên', action: 'thao tác', 'chat message': 'tin nhắn', 'chat room': 'phòng chat',
+  account: 'quản trị viên', action: 'thao tác', announcement: 'thông báo', 'chat message': 'tin nhắn', 'chat room': 'phòng chat',
   'chat room name': 'tên phòng chat', content: 'nội dung', 'current password': 'mật khẩu hiện tại', email: 'email',
-  'full name': 'họ tên', group: 'nhóm', 'group article': 'bài viết', 'group article name': 'tiêu đề bài viết',
+  'full name': 'họ tên', 'start time': 'giờ bắt đầu', group: 'nhóm', 'group article': 'bài viết', 'group article name': 'tiêu đề bài viết',
   'group id': 'nhóm', 'group member': 'thành viên', 'group name': 'tên nhóm', 'group task': 'bài tập',
   'group task name': 'tên bài tập', 'group task submission': 'bài nộp', 'group topic': 'chủ đề',
   'group topic id': 'chủ đề', 'group topic name': 'tên chủ đề', meeting: 'cuộc họp', name: 'tên',
