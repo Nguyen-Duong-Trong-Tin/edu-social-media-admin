@@ -2,12 +2,11 @@ import type { ActionContext } from "vuex";
 
 import {
   deleteMeetingApi, endMeetingApi, exportMeetingAttendanceApi, findMeetingAttendanceApi, findMeetingByIdApi,
-  findMeetingMessagesApi, findMeetingsApi, findMeetingStatsApi
+  findMeetingMessagesApi, findMeetingsApi
 } from "@/apis/meetings";
 import type { IResponseSpecification, IRootState } from "@/interfaces";
 import type {
-  IMeeting, IMeetingAttendance, IMeetingDetail, IMeetingMessage, IMeetingSessionPath, IMeetingsFind, IMeetingsState,
-  IMeetingStats
+  IMeeting, IMeetingAttendance, IMeetingDetail, IMeetingMessage, IMeetingSessionPath, IMeetingsFind, IMeetingsState
 } from "@/interfaces/meetings";
 
 const state = (): IMeetingsState => {
@@ -15,7 +14,6 @@ const state = (): IMeetingsState => {
     meetings: [],
     totalPages: 0,
     meetingDetail: null,
-    stats: null,
   };
 };
 
@@ -28,9 +26,6 @@ const mutations = {
   },
   setMeetingDetailMutation(state: IMeetingsState, data: IMeetingDetail | null) {
     state.meetingDetail = data;
-  },
-  setMeetingStatsMutation(state: IMeetingsState, data: IMeetingStats) {
-    state.stats = data;
   }
 };
 
@@ -46,10 +41,6 @@ const actions = {
     if (current === lastFind) {
       context.commit("setMeetingsMutation", data);
     }
-  },
-  async findMeetingStatsAction(context: Context) {
-    const { data } = await findMeetingStatsApi();
-    context.commit("setMeetingStatsMutation", data);
   },
   async findMeetingByIdAction(context: Context, id: number) {
     const { data } = await findMeetingByIdApi(id);

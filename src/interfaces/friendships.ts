@@ -10,7 +10,3 @@ export interface IFriendshipStats {
   totalBlocks: number;
   daily: IFriendshipStatsDay[];
 }
-
-export interface IFriendshipsState {
-  stats: IFriendshipStats | null;
-}

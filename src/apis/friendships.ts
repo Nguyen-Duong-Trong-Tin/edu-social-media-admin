@@ -1,6 +1,5 @@
-import axiosApi from ".";
+import type { IFriendshipStats } from "@/interfaces/friendships";
 
-export const findFriendshipStatsApi = async () => {
-  const response = await axiosApi.get("v1/admin/friendships/stats");
-  return response;
-};
+import { http } from ".";
+
+export const findFriendshipStatsApi = () => http.get<IFriendshipStats>("v1/admin/friendships/stats");

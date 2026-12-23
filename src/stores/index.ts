@@ -14,7 +14,6 @@ import chatRooms from "./modules/chatRooms";
 import chatMessages from "./modules/chatMessages";
 import meetings from "./modules/meetings";
 import meetingRecordings from "./modules/meetingRecordings";
-import friendships from "./modules/friendships";
 import reports from "./modules/reports";
 
 export default createStore({
@@ -38,7 +37,6 @@ export default createStore({
     chatMessages,
     meetings,
     meetingRecordings,
-    friendships,
     reports,
   },
 });

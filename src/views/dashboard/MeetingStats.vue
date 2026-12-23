@@ -1,53 +1,30 @@
 <template>
-  <template v-if="stats">
-    <StatCards :cards="cards" />
-    <DailyBarChart title="Meeting Sessions Per Day" :days="days" />
-  </template>
+  <FactCard title="Cuộc họp" :facts="facts" :error="error" />
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import { useStore } from 'vuex';
-import { Clock, HardDrive, Video } from 'lucide-vue-next';
+import { computed } from 'vue';
 
-import type { IMeetingStats } from '@/interfaces/meetings';
-import { formatBytes, formatCount } from '@/utils/format';
-import DailyBarChart from './DailyBarChart.vue';
-import StatCards from './StatCards.vue';
+import { findMeetingStatsApi } from '@/apis/meetings';
+import { useRemote } from '@/composables/useRemote';
+import { formatBytes, formatNumber } from '@/utils/format';
+import FactCard from './FactCard.vue';
 
-const store = useStore();
-const stats = computed<IMeetingStats | null>(() => store.state.meetings.stats);
+const { data, error, load } = useRemote(findMeetingStatsApi);
+load();
 
-const cards = computed(() => {
-  const data = stats.value!;
-  return [
-    {
-      label: 'Live Now', value: formatCount(data.liveMeetings, 'room'),
-      note: formatCount(data.liveParticipants, 'participant'),
-      icon: Video, background: 'bg-emerald-500/10', color: 'text-emerald-600',
-    },
-    {
-      label: 'Meeting Minutes This Month', value: data.minutesThisMonth.toLocaleString('en-US'),
-      note: `${formatCount(data.sessionsToday, 'session')} today`,
-      icon: Clock, background: 'bg-[#1877F2]/10', color: 'text-[#1877F2]',
-    },
-    {
-      label: 'Recording Storage', value: formatBytes(data.recordingsBytes),
-      note: formatCount(data.recordingsCount, 'recording'),
-      icon: HardDrive, background: 'bg-violet-500/10', color: 'text-violet-500',
-    },
-  ];
-});
-
-const days = computed(() => stats.value!.daily.map((day) => ({
-  date: day.date,
-  value: day.sessions,
-  description: `${formatCount(day.sessions, 'session')}, ${formatCount(day.minutes, 'minute')}`,
-})));
-
-onMounted(() => {
-  store.dispatch('meetings/findMeetingStatsAction').catch((error) => {
-    console.error('Failed to load meeting statistics:', error);
-  });
-});
+const facts = computed(() => [
+  {
+    label: 'Đang họp', value: `${formatNumber(data.value?.liveMeetings)} phòng`,
+    note: `${formatNumber(data.value?.liveParticipants)} người trong phòng`,
+  },
+  {
+    label: 'Thời gian họp tháng này', value: `${formatNumber(data.value?.minutesThisMonth)} phút`,
+    note: `${formatNumber(data.value?.sessionsToday)} buổi hôm nay`,
+  },
+  {
+    label: 'Dung lượng bản ghi', value: formatBytes(data.value?.recordingsBytes),
+    note: `${formatNumber(data.value?.recordingsCount)} bản ghi`,
+  },
+]);
 </script>

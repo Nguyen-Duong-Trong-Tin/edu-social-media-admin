@@ -1,95 +1,152 @@
 <template>
-  <div class="flex p-8 flex-col flex-1 gap-6">
-    <router-link to="/users" class="flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900 w-fit">
-      <ChevronLeft class="size-4" /> Users
+  <div class="flex flex-col gap-5 p-4 lg:p-8">
+    <router-link to="/users" class="flex w-fit items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900">
+      <ChevronLeft class="size-4" aria-hidden="true" /> Người dùng
     </router-link>
 
-    <p v-if="!user" class="py-16 text-center text-neutral-400">{{ loadError || 'Loading...' }}</p>
+    <div v-if="!user" class="py-16 text-center text-neutral-500" role="status">
+      <template v-if="isMissing">Không tìm thấy người dùng này, có thể đã bị xoá.</template>
+      <template v-else-if="error">
+        <p class="mb-3">{{ error }}</p>
+        <Button variant="outline" size="sm" @click="loadUser">Thử lại</Button>
+      </template>
+      <template v-else>Đang tải…</template>
+    </div>
 
     <template v-else>
-      <Card class="shadow-sm p-6 gap-6">
-        <div class="flex items-center gap-4">
-          <img alt="" class="size-16 object-cover rounded-full bg-neutral-100"
-            :src="user.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.fullName)}`" />
-          <div class="flex flex-col gap-1 min-w-0">
-            <div class="flex items-center gap-3">
-              <h1 class="font-bold text-2xl leading-8 break-words min-w-0">{{ user.fullName }}</h1>
-              <Badge :class="user.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-neutral-100 text-neutral-600'"
-                variant="secondary">
-                {{ user.isActive ? 'Active' : 'Inactive' }}
-              </Badge>
+      <section class="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-start gap-4">
+          <UserAvatar size="lg" :name="user.fullName" :src="user.avatar" />
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="min-w-0 break-words text-2xl font-bold leading-8 text-neutral-900">{{ user.fullName }}</h1>
+              <StatusBadge :status="user.isActive ? 'active' : 'locked'" />
             </div>
-            <span class="text-neutral-500 text-sm break-words">{{ user.email }}</span>
+            <p class="break-words text-sm text-neutral-500">
+              {{ user.email }} · Tham gia {{ formatDate(user.createdAt) }}
+            </p>
+            <p v-if="user.bio" class="mt-1 whitespace-pre-line break-words text-sm text-neutral-700">{{ user.bio }}</p>
           </div>
+          <RowActions :label="`Thao tác với ${user.fullName}`" :actions="dialogs?.actionsFor(user) ?? []" />
         </div>
 
-        <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-          <div v-for="item in information" :key="item.label" class="flex flex-col gap-0.5 min-w-0">
-            <dt class="text-neutral-500 text-xs">{{ item.label }}</dt>
-            <dd class="font-medium text-neutral-900 break-words">{{ item.value }}</dd>
+        <div v-if="!user.isActive" class="flex flex-wrap items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4">
+          <Lock class="mt-0.5 size-4 shrink-0 text-red-700" aria-hidden="true" />
+          <div class="min-w-0 flex-1 text-sm text-red-900">
+            <p class="break-words font-medium">{{ user.lockedReason || 'Không ghi lý do khoá.' }}</p>
+            <p class="text-red-800">{{ lockText }}</p>
           </div>
+          <Button v-if="can(PERMISSIONS.LOCK_USERS)" size="sm" variant="outline" @click="dialogs?.openUnlock([user])">
+            Mở khoá
+          </Button>
+        </div>
+
+        <dl v-if="summary" class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+          <component :is="item.tab ? 'router-link' : 'div'" v-for="item in numbers" :key="item.label"
+            :to="item.tab ? { query: { tab: item.tab } } : undefined"
+            class="flex flex-col-reverse rounded-lg border border-neutral-100 px-3 py-2"
+            :class="{ 'hover:border-primary hover:bg-blue-50/50': item.tab }">
+            <dt class="text-xs text-neutral-500">{{ item.label }}</dt>
+            <dd class="text-lg font-semibold" :class="item.isAlert ? 'text-red-700' : 'text-neutral-900'">
+              {{ formatNumber(item.value) }}
+            </dd>
+          </component>
         </dl>
-      </Card>
+      </section>
 
-      <div class="flex flex-col gap-4">
-        <div role="tablist" class="flex gap-1 border-b border-neutral-200">
-          <button v-for="tab in TABS" :key="tab.key" role="tab" type="button" :aria-selected="activeTab === tab.key"
-            class="px-4 py-2 -mb-px text-sm font-medium border-b-2 transition-colors"
-            :class="activeTab === tab.key ? 'border-[#1877F2] text-[#1877F2]' : 'border-transparent text-neutral-500 hover:text-neutral-900'"
-            @click="activeTab = tab.key">
-            {{ tab.label }}
-          </button>
-        </div>
-
-        <UserRelations :key="`${user.id}-${activeTab}`" :userId="user.id" :kind="activeTab" />
-      </div>
+      <DetailTabs :key="user.id" :tabs="TABS">
+        <template #groups><UserGroups :userId="user.id" /></template>
+        <template #posts><PersonalPostsTable :userId="user.id" /></template>
+        <template #friends><UserRelations :userId="user.id" kind="friends" /></template>
+        <template #blocks><UserRelations :userId="user.id" kind="blocks" /></template>
+        <template #reports><UserReports :userId="user.id" /></template>
+        <template #history><AuditLogTable :key="historyKey" targetType="USER" :targetId="user.id" /></template>
+      </DetailTabs>
     </template>
+
+    <UserActionDialogs ref="dialogs" @changed="onChanged" @deleted="router.push('/users')" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
-import { useStore } from 'vuex';
-import { isAxiosError } from 'axios';
-import { ChevronLeft } from 'lucide-vue-next';
+import { computed, ref, useTemplateRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { ChevronLeft, Lock } from 'lucide-vue-next';
 
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import type { IUser } from '@/interfaces/users';
-import { formatDateTime } from '@/utils/format';
+import { findUserByIdApi, findUserSummaryApi } from '@/apis/users';
+import DetailTabs from '@/components/common/DetailTabs.vue';
+import RowActions from '@/components/common/RowActions.vue';
+import StatusBadge from '@/components/common/StatusBadge.vue';
+import UserAvatar from '@/components/common/UserAvatar.vue';
+import { Button } from '@/components/ui/button';
+import { useAccount } from '@/composables/useAccount';
+import { useRemote } from '@/composables/useRemote';
+import type { ITab } from '@/interfaces/ui';
+import { formatDate, formatDateTime, formatNumber } from '@/utils/format';
+import { PERMISSIONS } from '@/utils/permission';
+import PersonalPostsTable from '@/views/posts/PersonalPostsTable.vue';
+import AuditLogTable from '@/views/system/AuditLogTable.vue';
+import UserActionDialogs from './UserActionDialogs.vue';
+import UserGroups from './UserGroups.vue';
 import UserRelations from './UserRelations.vue';
+import UserReports from './UserReports.vue';
 
-const TABS = [
-  { key: 'friends', label: 'Friends' },
-  { key: 'blocks', label: 'Blocked' },
-] as const;
+const TABS: ITab[] = [
+  { key: 'groups', label: 'Nhóm' },
+  { key: 'posts', label: 'Bài viết', permissions: [PERMISSIONS.VIEW_POSTS] },
+  { key: 'friends', label: 'Bạn bè' },
+  { key: 'blocks', label: 'Đã chặn' },
+  { key: 'reports', label: 'Báo cáo', permissions: [PERMISSIONS.VIEW_ABUSE_REPORTS] },
+  { key: 'history', label: 'Lịch sử xử lý', permissions: [PERMISSIONS.VIEW_AUDIT_LOGS] },
+];
 
-const store = useStore();
 const route = useRoute();
+const router = useRouter();
+const { can } = useAccount();
+const dialogs = useTemplateRef('dialogs');
 
-const activeTab = ref<'friends' | 'blocks'>('friends');
-const loadError = ref('');
-const user = computed<IUser | null>(() => store.state.users.userDetail);
+const id = ref(0);
+const { data: user, error, isMissing, load: loadUser, clear: clearUser } = useRemote(() => findUserByIdApi(id.value));
+const { data: summary, load: loadSummary, clear: clearSummary } = useRemote(() => findUserSummaryApi(id.value));
+const historyKey = ref(0);
 
-const information = computed(() => [
-  { label: 'Friends', value: user.value!.friendCount },
-  { label: 'Profile address', value: user.value!.slug },
-  { label: 'Joined', value: formatDateTime(user.value!.createdAt) },
-  { label: 'Bio', value: user.value!.bio || '—' },
-]);
+const lockText = computed(() => {
+  const { lockedAt, lockedUntil, lockedByName } = user.value!;
+  return [
+    lockedUntil ? `Khoá đến ${formatDateTime(lockedUntil)}` : 'Khoá đến khi mở lại',
+    lockedAt && `từ ${formatDateTime(lockedAt)}`,
+    lockedByName && `bởi ${lockedByName}`,
+  ].filter(Boolean).join(' · ');
+});
 
-watch(() => route.params.id, async (id) => {
+const numbers = computed(() => {
+  const value = summary.value!;
+  const canSee = (tab: string) => (TABS.some(({ key, permissions }) =>
+    key === tab && (permissions ?? []).every((code) => can(code))) ? tab : undefined);
+  return [
+    { label: 'Nhóm', value: value.groupCount, tab: 'groups' },
+    { label: 'Bài viết', value: value.articleCount, tab: canSee('posts') },
+    { label: 'Bạn bè', value: value.friendCount, tab: 'friends' },
+    { label: 'Báo cáo đang chờ', value: value.openReportCount, tab: canSee('reports'), isAlert: value.openReportCount > 0 },
+    { label: 'Bài đã nộp', value: value.submissionCount },
+    { label: 'Cuộc họp đã tạo', value: value.hostedMeetingCount },
+  ];
+});
+
+// The history has a new line then
+const onChanged = () => {
+  loadUser();
+  loadSummary();
+  historyKey.value++;
+};
+
+watch(() => route.params.id, (value) => {
   // Also runs when leaving the page, without an id
-  store.commit('users/clearUserDetailMutation');
-  loadError.value = '';
-  activeTab.value = 'friends';
-  if (!id) return;
-  try {
-    await store.dispatch('users/findUserByIdAction', Number(id));
-  } catch (error) {
-    const isMissing = isAxiosError(error) && error.response?.status === 404;
-    loadError.value = isMissing ? 'User not found.' : 'Failed to load the user.';
-  }
+  if (!value) return;
+  id.value = Number(value);
+  clearUser();
+  clearSummary();
+  loadUser();
+  loadSummary();
 }, { immediate: true });
 </script>

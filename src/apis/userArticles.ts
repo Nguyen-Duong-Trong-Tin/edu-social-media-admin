@@ -1,10 +1,10 @@
-import axiosApi from ".";
-import type { IUserArticleCreate, IUserArticlesFind, IUserArticleUpdate } from "@/interfaces/userArticles";
+import type { IResponseSpecification } from "@/interfaces";
+import type { IUserArticle, IUserArticleCreate, IUserArticleUpdate } from "@/interfaces/userArticles";
 
-export const findUserArticlesApi = async (params: IUserArticlesFind) => {
-  const response = await axiosApi.get("v1/admin/user-articles", { params });
-  return response;
-};
+import axiosApi, { http } from ".";
+
+export const findUserArticlesApi = (params: object) =>
+  http.get<IResponseSpecification<IUserArticle[]>>("v1/admin/user-articles", params);
 
 export const createUserArticleApi = async (payload: IUserArticleCreate) => {
   const response = await axiosApi.post("v1/admin/user-articles", payload);

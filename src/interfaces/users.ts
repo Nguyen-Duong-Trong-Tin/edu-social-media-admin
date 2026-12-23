@@ -1,5 +1,3 @@
-import type { IResponseSpecification, ISpecification } from ".";
-
 export interface IUser {
   id: number;
   fullName: string;
@@ -10,6 +8,12 @@ export interface IUser {
   bio: string | null;
   isActive: boolean;
   friendCount: number;
+  lockedReason: string | null;
+  lockedAt: string | null;
+  // Null: until an admin unlocks the user
+  lockedUntil: string | null;
+  // Only in the details of one user
+  lockedByName: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -31,20 +35,33 @@ export interface IUserBlock {
   blockedAt: string;
 }
 
-export interface IUserRelationsFind extends ISpecification {
-  userId: number;
+export type GroupRole = 'OWNER' | 'TEACHER' | 'MEMBER';
+export type GroupMemberStatus = 'PENDING' | 'APPROVED';
+
+export interface IUserGroup {
+  groupId: number;
+  name: string;
+  slug: string;
+  avatar: string | null;
+  isActive: boolean;
+  role: GroupRole;
+  status: GroupMemberStatus;
+  joinedAt: string;
 }
 
-export interface IUsersFind extends ISpecification {
-  fullName?: string;
-  email?: string;
-  isActive?: boolean;
+export interface IUserSummary {
+  friendCount: number;
+  groupCount: number;
+  articleCount: number;
+  submissionCount: number;
+  hostedMeetingCount: number;
+  openReportCount: number;
 }
 
 export interface IUserCreate {
   fullName: string;
   email: string;
-  password?: string;
+  password: string;
   bio?: string;
 }
 
@@ -53,11 +70,13 @@ export interface IUserUpdate {
   bio?: string;
 }
 
-export interface IUsersState {
-  users: IUser[];
-  totalPages: number;
-  userDetail: IUser | null;
-  // Null until loaded
-  userFriends: IResponseSpecification<IUserFriend[]> | null;
-  userBlocks: IResponseSpecification<IUserBlock[]> | null;
+export interface IUserLock {
+  reason: string;
+  // Null: until an admin unlocks the user
+  days: number | null;
+}
+
+export interface IUserBulk extends Partial<IUserLock> {
+  ids: number[];
+  action: 'LOCK' | 'UNLOCK' | 'DELETE';
 }

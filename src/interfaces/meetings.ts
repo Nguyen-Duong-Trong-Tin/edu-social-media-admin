@@ -117,5 +117,4 @@ export interface IMeetingsState {
   meetings: IMeeting[];
   totalPages: number;
   meetingDetail: IMeetingDetail | null;
-  stats: IMeetingStats | null;
 }

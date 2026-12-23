@@ -10,7 +10,8 @@
       </div>
       <div class="flex justify-end gap-2 border-t border-neutral-100 px-6 py-4">
         <Button type="button" variant="outline" :disabled="isSaving" @click="emit('update:open', false)">Huỷ</Button>
-        <Button type="submit" :disabled="isSaving || disabled">
+        <Button type="submit" :disabled="isSaving || disabled"
+          :class="dangerous ? 'bg-red-600 text-white hover:bg-red-700' : ''">
           <LoaderCircle v-if="isSaving" class="size-4 animate-spin" aria-hidden="true" />
           {{ submitText }}
         </Button>
@@ -34,6 +35,7 @@ const props = withDefaults(defineProps<{
   submitText?: string;
   wide?: boolean;
   disabled?: boolean;
+  dangerous?: boolean;
   // Closes the dialog when it is done, and shows what went wrong otherwise
   action: () => Promise<unknown>;
 }>(), { submitText: 'Lưu', description: undefined });
