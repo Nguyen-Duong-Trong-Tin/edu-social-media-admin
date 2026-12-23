@@ -1,4 +1,4 @@
-import type { ReportReason, ReportStatus, ReportTarget } from '@/interfaces/reports';
+import type { IReportQueueItem, ReportAction, ReportReason, ReportStatus, ReportTarget } from '@/interfaces/reports';
 
 export const TARGET_LABELS: Record<ReportTarget, string> = {
   USER: 'Người dùng',
@@ -21,3 +21,20 @@ export const STATUS_LABELS: Record<ReportStatus, string> = {
   RESOLVED: 'Đã xử lý',
   DISMISSED: 'Đã bỏ qua',
 };
+
+export const RESOLUTION_LABELS: Record<ReportAction, string> = {
+  DISMISS: 'Bỏ qua',
+  HIDE_CONTENT: 'Ẩn nội dung',
+  DELETE_CONTENT: 'Xoá nội dung',
+  LOCK_USER: 'Khoá người dùng',
+};
+
+// In the URL, e.g. "USER_ARTICLE-12"
+export const toReportKey = ({ targetType, targetId }: Pick<IReportQueueItem, 'targetType' | 'targetId'>) =>
+  `${targetType}-${targetId}`;
+export const parseReportKey = (key: unknown) => {
+  const [, type, id] = /^([A-Z_]+)-(\d+)$/.exec(String(key ?? '')) ?? [];
+  return type && type in TARGET_LABELS ? { type: type as ReportTarget, id: Number(id) } : null;
+};
+export const reportPath = (item: IReportQueueItem) =>
+  ({ path: '/reports', query: { ...(item.status === 'OPEN' ? {} : { tab: 'done' }), item: toReportKey(item) } });

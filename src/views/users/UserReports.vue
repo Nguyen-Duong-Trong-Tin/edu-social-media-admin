@@ -5,7 +5,11 @@
       <FilterSelect label="Trạng thái" :options="STATUSES" :modelValue="list.filters.status"
         @update:modelValue="list.setFilter('status', $event)" />
     </template>
-    <template #cell-targetLabel="{ row }"><span class="line-clamp-2 break-words">{{ row.targetLabel ?? '—' }}</span></template>
+    <template #cell-targetLabel="{ row }">
+      <router-link :to="reportPath(row)" class="line-clamp-2 break-words font-medium text-neutral-900 hover:underline">
+        {{ row.targetLabel || 'Nội dung không còn' }}
+      </router-link>
+    </template>
     <template #cell-targetType="{ row }">{{ TARGET_LABELS[row.targetType] }}</template>
     <template #cell-topReason="{ row }">{{ REASON_LABELS[row.topReason] }}</template>
     <template #cell-lastReportedAt="{ row }">{{ formatDateTime(row.lastReportedAt) }}</template>
@@ -19,7 +23,7 @@ import FilterSelect from '@/components/common/FilterSelect.vue';
 import { useListQuery } from '@/composables/useListQuery';
 import type { IColumn } from '@/interfaces/ui';
 import { formatDateTime } from '@/utils/format';
-import { REASON_LABELS, STATUS_LABELS, TARGET_LABELS } from '@/views/reports/constants';
+import { REASON_LABELS, reportPath, STATUS_LABELS, TARGET_LABELS } from '@/views/reports/constants';
 
 const COLUMNS: IColumn[] = [
   { key: 'targetLabel', label: 'Nội dung', class: 'max-w-sm' },

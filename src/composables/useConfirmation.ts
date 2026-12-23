@@ -5,7 +5,9 @@ export interface IConfirmation {
   description: string;
   confirmText: string;
   dangerous: boolean;
-  action: () => Promise<unknown>;
+  // Asks for a reason under this label
+  reasonLabel?: string;
+  action: (reason: string) => Promise<unknown>;
 }
 
 // One ConfirmDialog for several questions: <ConfirmDialog v-model:open="isOpen" v-bind="confirmation" />

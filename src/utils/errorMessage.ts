@@ -16,7 +16,7 @@ const MESSAGES: Record<string, string> = {
   TOPIC_IN_USE:
     'Chủ đề này đang có nhóm dùng, kể cả nhóm trong thùng rác. Hãy đổi chủ đề của các nhóm đó trước.',
   ALREADY_REPORTED: 'Nội dung này đã được báo cáo.',
-  REPORT_ALREADY_HANDLED: 'Báo cáo này đã được người khác xử lý.',
+  REPORT_ALREADY_HANDLED: 'Người khác đã xử lý mục này.',
   ACTION_NOT_ALLOWED_FOR_TARGET: 'Không áp dụng được cách xử lý này cho loại nội dung này.',
   TOO_MANY_REQUESTS: 'Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.',
   MEETING_NOT_LIVE: 'Cuộc họp này đã kết thúc.',
@@ -89,5 +89,9 @@ export const getErrorMessages = (error: unknown, fallback = DEFAULT_MESSAGE): st
   if (status >= 500) return ['Máy chủ đang gặp sự cố. Vui lòng thử lại sau.'];
   return [translate(data?.message) ?? fallback];
 };
+
+// For a mistake that needs more than its message
+export const hasErrorCode = (error: unknown, code: string) =>
+  isAxiosError<IResponse<unknown>>(error) && !!error.response?.data?.errors?.includes(code);
 
 export const getErrorMessage = (error: unknown, fallback?: string) => getErrorMessages(error, fallback).join(' ');
