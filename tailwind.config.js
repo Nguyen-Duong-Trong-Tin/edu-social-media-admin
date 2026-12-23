@@ -7,7 +7,15 @@ export default {
   ],
   theme: {
   	extend: {
+  		fontFamily: {
+  			sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+  		},
+  		// Used by the components in src/components/ui
+  		ringWidth: {
+  			3: '3px'
+  		},
   		borderRadius: {
+  			'4xl': '2rem',
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'

@@ -12,18 +12,6 @@
 
     <div class="flex items-center gap-3">
 
-      <router-link to="/roles/permissions">
-        <Button variant="ghost" class="gap-2 text-neutral-600 hover:text-neutral-950">
-          <Lock class="size-4" /> Manage Permissions
-        </Button>
-      </router-link>
-
-      <router-link to="/roles/assign-permissions">
-        <Button variant="outline" class="gap-2 font-medium">
-          <ShieldCheck class="size-4" /> Assign Permissions
-        </Button>
-      </router-link>
-
       <Button class="bg-[#1877F2] text-white hover:bg-[#1877F2]/90 gap-2" @click="isModalOpen = true">
         <Plus class="size-4" /> Add New Role
       </Button>
@@ -74,7 +62,7 @@ import { ref } from 'vue';
 import { useStore } from 'vuex';
 import { toast } from 'vue-sonner';
 import {
-  Check, ChevronRight, Plus, X, Lock, ShieldCheck
+  Check, ChevronRight, Plus, X
 } from "lucide-vue-next";
 
 import { Label } from "@/components/ui/label";

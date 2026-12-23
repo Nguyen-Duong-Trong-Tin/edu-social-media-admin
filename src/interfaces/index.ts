@@ -9,6 +9,7 @@ export interface IResponseSpecification<T> {
   page: number;
   size: number;
   totalPages: number;
+  totalItems: number;
   items: T;
 }
 
@@ -17,4 +18,9 @@ export interface IResponse<T> {
   message: string;
   errors: string[];
   data: T;
+}
+
+export interface IBulkResult {
+  succeeded: number;
+  failed: { id: number; error: string }[];
 }

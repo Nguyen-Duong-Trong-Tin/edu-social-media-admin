@@ -1,30 +1,16 @@
-import type { IAuthLogin, IAuthLoginResponse, IAuthRefreshTokenResponse, IRefreshToken } from "@/interfaces/auth";
+import type { IAuthLogin, IAuthLoginResponse, IChangePassword } from "@/interfaces/auth";
 import type { IAccountMe } from "@/interfaces/accounts";
 
-import axiosApi from ".";
-import type { IResponse } from "@/interfaces";
+import { http } from ".";
 
-export const loginAuthApi = async (payload: IAuthLogin) => {
-  const response = await axiosApi.post("v1/admin/auth/login", payload);
-  return response as unknown as IResponse<IAuthLoginResponse>;
-};
+export const loginAuthApi = (payload: IAuthLogin) => http.post<IAuthLoginResponse>("v1/admin/auth/login", payload);
 
-export const refreshTokenAuthApi = async (payload: IRefreshToken) => {
-  const response = await axiosApi.post("v1/admin/auth/refresh-token", payload);
-  return response as unknown as IResponse<IAuthRefreshTokenResponse>;
-}
+export const meAuthApi = () => http.post<IAccountMe>("v1/admin/auth/me");
 
-export const meAuthApi = async () => {
-  const response = await axiosApi.post("v1/admin/auth/me");
-  return response as unknown as IResponse<IAccountMe>;
-}
+export const logoutAuthApi = () => http.post<null>("v1/admin/auth/logout");
 
-export const verifyTokenAuthApi = async () => {
-  const response = await axiosApi.post("/v1/admin/auth/verify-token");
-  return response;
-}
+export const updateProfileApi = (payload: { fullName: string }) =>
+  http.patch<IAccountMe>("v1/admin/auth/profile", payload);
 
-export const logoutAuthApi = async () => {
-  const response = await axiosApi.post("v1/admin/auth/logout");
-  return response;
-}
+export const changePasswordApi = (payload: IChangePassword) =>
+  http.post<null>("v1/admin/auth/change-password", payload);

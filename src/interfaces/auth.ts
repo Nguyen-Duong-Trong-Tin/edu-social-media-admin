@@ -11,11 +11,11 @@ export interface IAuthLoginResponse {
   account: IAccount;
 }
 
-export interface IRefreshToken {
-  accessToken: string;
-  refreshToken: string;
-}
-
 export interface IAuthRefreshTokenResponse {
   accessToken: string;
+}
+
+export interface IChangePassword {
+  currentPassword: string;
+  newPassword: string;
 }

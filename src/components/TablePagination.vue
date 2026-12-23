@@ -1,26 +1,26 @@
 <template>
-  <div class="flex justify-between items-center gap-2 w-full">
+  <nav class="flex flex-wrap justify-between items-center gap-2 w-full" aria-label="Phân trang">
     <span class="text-neutral-500 text-sm leading-5">
-      Showing page {{ page + 1 }} of {{ totalPages || 1 }}
+      <template v-if="total !== undefined">Tổng {{ total.toLocaleString('vi-VN') }} · </template>Trang {{ page + 1 }}/{{
+        totalPages || 1 }}
     </span>
-    <div class="flex items-center gap-1">
-      <Button variant="outline" size="sm" class="gap-1" :disabled="page === 0" @click="emit('change', page - 1)">
-        <ChevronLeft class="size-4" /> Previous
+    <div v-if="totalPages > 1" class="flex items-center gap-1">
+      <Button variant="outline" size="sm" :disabled="page === 0" @click="emit('change', page - 1)">
+        <ChevronLeft class="size-4" /> Trước
       </Button>
 
-      <Button v-for="pageNumber in visiblePages" :key="pageNumber" size="sm" class="size-8"
+      <Button v-for="pageNumber in visiblePages" :key="pageNumber" size="sm" class="size-8 hidden sm:inline-flex"
         :variant="page === pageNumber - 1 ? 'default' : 'outline'"
-        :class="page === pageNumber - 1 ? 'bg-[#1877F2] text-white hover:bg-[#1877F2]/90' : ''"
+        :aria-current="page === pageNumber - 1 ? 'page' : undefined" :aria-label="`Trang ${pageNumber}`"
         @click="emit('change', pageNumber - 1)">
         {{ pageNumber }}
       </Button>
 
-      <Button variant="outline" size="sm" class="gap-1" :disabled="page >= totalPages - 1"
-        @click="emit('change', page + 1)">
-        Next <ChevronRight class="size-4" />
+      <Button variant="outline" size="sm" :disabled="page >= totalPages - 1" @click="emit('change', page + 1)">
+        Sau <ChevronRight class="size-4" />
       </Button>
     </div>
-  </div>
+  </nav>
 </template>
 
 <script setup lang="ts">
@@ -32,6 +32,7 @@ const props = defineProps<{
   // Counted from 0
   page: number;
   totalPages: number;
+  total?: number;
 }>();
 
 const emit = defineEmits<{ change: [page: number] }>();

@@ -1,118 +1,51 @@
 <template>
-  <aside class="shrink-0 bg-[#1a2236] text-white flex p-4 flex-col gap-6 w-64 h-full">
-    <div class="flex px-2 pt-2 items-center gap-2 shrink-0">
-      <div class="size-9 rounded-xl bg-[#1877F2] flex justify-center items-center">
-        <GraduationCap class="size-5 text-white" />
+  <aside class="flex h-full w-64 shrink-0 flex-col gap-6 bg-[#1a2236] p-4 text-white">
+    <div class="flex items-center gap-2 px-2 pt-2">
+      <div class="flex size-9 items-center justify-center rounded-xl bg-[#1877F2]">
+        <GraduationCap class="size-5 text-white" aria-hidden="true" />
       </div>
-      <div class="leading-tight flex flex-col">
-        <span class="font-bold text-base leading-6">EduSocial</span>
-        <span class="text-white/50 text-[11px]">Admin Panel</span>
+      <div class="flex flex-col leading-tight">
+        <span class="text-base font-bold leading-6">EduSocial</span>
+        <span class="text-xs text-white/60">Trang quản trị</span>
       </div>
     </div>
 
-    <nav class="sidebar-nav flex-1 overflow-y-auto flex flex-col justify-start items-stretch gap-1">
-      <router-link v-for="link in visibleSidebarLinks" :key="link.name" :to="link.path" :class="[
-        'rounded-lg text-sm leading-5 border-t-0 border-r-0 border-b-0 border-l-4 border-solid flex px-3 py-2.5 items-center gap-3 cursor-pointer transition-colors',
-        isRouteActive(link.path, link.isExact)
-          ? 'font-semibold bg-[#1877F2]/20 text-white border-[#1877F2]'
-          : 'border-transparent text-white/70 hover:bg-white/5'
-      ]">
-
-        <component :is="iconMap[link.icon]"
-          :class="['size-4', isRouteActive(link.path, link.isExact) ? 'text-[#1877F2]' : '']" />
-        <span>{{ link.name }}</span>
-
+    <nav class="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Menu chính">
+      <router-link v-for="item in items" :key="item.path" :to="item.path"
+        class="flex items-center gap-3 rounded-lg border-l-4 px-3 py-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60"
+        :class="isActive(item.path) ? 'border-[#1877F2] bg-[#1877F2]/20 font-semibold text-white' : 'border-transparent text-white/75 hover:bg-white/5 hover:text-white'"
+        :aria-current="isActive(item.path) ? 'page' : undefined" @click="emit('navigate')">
+        <component :is="item.icon" class="size-4" :class="{ 'text-[#5aa2ff]': isActive(item.path) }" aria-hidden="true" />
+        <span>{{ item.label }}</span>
+        <span v-if="item.badge && openReports"
+          class="ml-auto rounded-full bg-red-600 px-2 text-xs font-semibold leading-5 text-white"
+          :aria-label="`${openReports} mục đang chờ`">
+          {{ openReports > 99 ? '99+' : openReports }}
+        </span>
       </router-link>
     </nav>
-
-    <div class="rounded-lg bg-white/5 flex mt-auto p-3 items-center gap-3 shrink-0">
-      <img alt="Admin" class="size-9 object-cover rounded-full"
-        src="https://images.unsplash.com/photo-1714750977930-e7a7f4611257?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=400" />
-      <div class="leading-tight flex flex-col" v-if="loggedInAccount">
-        <span class="font-semibold text-xs leading-4">{{ loggedInAccount.fullName }}</span>
-        <span class="text-white/50 text-[11px]">{{ userRoleName }}</span>
-      </div>
-    </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import { useRoute } from 'vue-router';
-import {
-  BookOpen, ClipboardCheck, ClipboardList, FileText, Film, Globe, GraduationCap,
-  Layers,
-  LayoutDashboard,
-  MessageCircle,
-  Network,
-  Settings, Shield, UserCog, UserPen, Users, Send, Video
-} from "lucide-vue-next";
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
-import { hasPermission } from '@/utils/permission';
-import type { IAccountMe } from '@/interfaces/accounts';
-import type { ISettingSidebarLink } from '@/interfaces/settingSidebarLink';
+import { GraduationCap } from 'lucide-vue-next';
 
-const store = useStore();
+import { useAccount } from '@/composables/useAccount';
+import { MENU } from '@/configs/menu';
+
+const emit = defineEmits<{ navigate: [] }>();
+
 const route = useRoute();
+const store = useStore();
+const { account, canAny } = useAccount();
 
-const iconMap: Record<string, any> = {
-  LayoutDashboard,
-  Shield,
-  Users,
-  UserCog,
-  BookOpen,
-  FileText,
-  Settings,
-  Network,
-  Globe,
-  Layers,
-  UserPen,
-  ClipboardList,
-  ClipboardCheck,
-  MessageCircle,
-  Send,
-  Video,
-  Film
-};
+// Empty until it is known what the account may see
+const items = computed(() => (account.value ? MENU.filter((item) => canAny(item.permissions)) : []));
+const openReports = computed<number>(() => store.state.reports.openCount);
 
-const settingSidebarLinks = computed<ISettingSidebarLink[]>(() => store.state.settingSidebarLinks.allSidebarLinks);
-
-const loggedInAccount = computed<IAccountMe | null>(() => store.state.accounts.loggedInAccount);
-// Links needing a permission stay hidden until the account (and its permissions) has loaded
-const visibleSidebarLinks = computed(() =>
-  settingSidebarLinks.value.filter(link => hasPermission(loggedInAccount.value, link.permissionCode)));
-const userRoleName = computed(() => loggedInAccount.value?.roleName ?? '');
-
-const isRouteActive = (path: string, exact: boolean) => {
-  if (exact) {
-    return route.path === path;
-  }
-  return route.path.startsWith(path);
-};
-
-store.dispatch('settingSidebarLinks/findAllSettingSidebarLinksAction', { sort: "sortOrder,asc", size: 100 });
+const isActive = (path: string) =>
+  path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(`${path}/`);
 </script>
-
-<style scoped>
-.sidebar-nav {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-}
-
-.sidebar-nav::-webkit-scrollbar {
-  width: 4px;
-}
-
-.sidebar-nav::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar-nav::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 2px;
-}
-
-.sidebar-nav::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.4);
-}
-</style>

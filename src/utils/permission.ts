@@ -3,16 +3,48 @@ import type { IAccountMe } from "@/interfaces/accounts";
 // Codes from com.eduSocialMedia.contants.PermissionCode that the admin app checks directly
 export const PERMISSIONS = {
   VIEW_USERS: "PERM_VIEW_USERS",
+  CREATE_USERS: "PERM_CREATE_USERS",
+  EDIT_USERS: "PERM_EDIT_USERS",
+  DELETE_USERS: "PERM_DELETE_USERS",
+  LOCK_USERS: "PERM_LOCK_USERS",
+  EXPORT_DATA: "PERM_EXPORT_DATA",
+  VIEW_ACCOUNTS: "PERM_VIEW_ACCOUNTS",
+  CREATE_ACCOUNTS: "PERM_CREATE_ACCOUNTS",
+  EDIT_ACCOUNTS: "PERM_EDIT_ACCOUNTS",
+  DELETE_ACCOUNTS: "PERM_DELETE_ACCOUNTS",
   VIEW_ROLES: "PERM_VIEW_ROLES",
+  CREATE_ROLES: "PERM_CREATE_ROLES",
+  EDIT_ROLES: "PERM_EDIT_ROLES",
+  DELETE_ROLES: "PERM_DELETE_ROLES",
+  VIEW_PERMISSIONS: "PERM_VIEW_PERMISSIONS",
+  ASSIGN_PERMISSIONS: "PERM_ASSIGN_PERMISSIONS",
   VIEW_GROUPS: "PERM_VIEW_GROUPS",
+  CREATE_GROUPS: "PERM_CREATE_GROUPS",
+  EDIT_GROUPS: "PERM_EDIT_GROUPS",
+  DELETE_GROUPS: "PERM_DELETE_GROUPS",
+  VIEW_CHATS: "PERM_VIEW_CHATS",
+  CREATE_CHATS: "PERM_CREATE_CHATS",
+  EDIT_CHATS: "PERM_EDIT_CHATS",
+  DELETE_CHATS: "PERM_DELETE_CHATS",
   VIEW_POSTS: "PERM_VIEW_POSTS",
+  CREATE_POST: "PERM_CREATE_POST",
+  EDIT_POST: "PERM_EDIT_POST",
+  DELETE_POST: "PERM_DELETE_POST",
   VIEW_MEETINGS: "PERM_VIEW_MEETINGS",
   EDIT_MEETINGS: "PERM_EDIT_MEETINGS",
   DELETE_MEETINGS: "PERM_DELETE_MEETINGS",
   VIEW_RECORDINGS: "PERM_VIEW_RECORDINGS",
   DELETE_RECORDINGS: "PERM_DELETE_RECORDINGS",
+  VIEW_ABUSE_REPORTS: "PERM_VIEW_ABUSE_REPORTS",
+  HANDLE_ABUSE_REPORTS: "PERM_HANDLE_ABUSE_REPORTS",
+  VIEW_AUDIT_LOGS: "PERM_VIEW_AUDIT_LOGS",
+  RESTORE_DATA: "PERM_RESTORE_DATA",
 } as const;
 
 // An empty code means nothing is required. The backend enforces permissions; this only hides what would fail.
 export const hasPermission = (account: IAccountMe | null, code: string | null | undefined) =>
   !code || !!account?.permissions?.includes(code);
+
+// Without any code, everybody may
+export const hasAnyPermission = (account: IAccountMe | null, codes: readonly string[] | undefined) =>
+  !codes?.length || codes.some((code) => hasPermission(account, code));
