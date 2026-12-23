@@ -68,6 +68,8 @@
       </Card>
     </div>
 
+    <FriendshipStats v-if="hasPermission(loggedInAccount, PERMISSIONS.VIEW_USERS)" />
+
     <MeetingStats v-if="hasPermission(loggedInAccount, PERMISSIONS.VIEW_MEETINGS)" />
 
     <!-- CHARTS SECTION -->
@@ -194,6 +196,7 @@ import { findUserArticlesApi } from "@/apis/userArticles";
 import { findGroupArticlesApi } from "@/apis/groupArticles";
 import { findRolesApi } from "@/apis/roles";
 import { hasPermission, PERMISSIONS } from "@/utils/permission";
+import FriendshipStats from "./FriendshipStats.vue";
 import MeetingStats from "./MeetingStats.vue";
 import type { IAccountMe } from "@/interfaces/accounts";
 

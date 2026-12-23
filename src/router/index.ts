@@ -5,6 +5,7 @@ import RolePermissionsLayout from "@/views/roles/RolePermissionsLayout.vue";
 import RolesView from "@/views/roles/RolesView.vue";
 import AccountsView from "@/views/accounts/AccountsView.vue";
 import UsersView from "@/views/users/UsersView.vue";
+import UserDetailView from "@/views/users/UserDetailView.vue";
 import GroupTopicsView from "@/views/groupTopics/GroupTopicsView.vue";
 import GroupsView from "@/views/groups/GroupsView.vue";
 import GroupArticlesView from "@/views/groupArticles/GroupArticlesView.vue";
@@ -66,6 +67,11 @@ const router = createRouter({
       path: "/users",
       name: "users",
       component: UsersView,
+    },
+    {
+      path: "/users/:id",
+      name: "user-detail",
+      component: UserDetailView,
     },
     {
       path: "/group-topics",

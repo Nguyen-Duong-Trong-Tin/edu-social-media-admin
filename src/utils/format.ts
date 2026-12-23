@@ -21,3 +21,7 @@ export const formatBytes = (bytes: number | null | undefined) => {
   const megabytes = bytes / 1024 / 1024;
   return megabytes >= 1024 ? `${(megabytes / 1024).toFixed(2)} GB` : `${megabytes.toFixed(1)} MB`;
 };
+
+// 1 -> "1 room", 2000 -> "2,000 rooms"
+export const formatCount = (value: number, noun: string) =>
+  `${value.toLocaleString('en-US')} ${noun}${value === 1 ? '' : 's'}`;

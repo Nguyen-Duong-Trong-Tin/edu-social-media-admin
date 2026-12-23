@@ -1,8 +1,23 @@
 import axiosApi from ".";
-import type { IUserCreate, IUsersFind, IUserUpdate } from "@/interfaces/users";
+import type { IUserCreate, IUserRelationsFind, IUsersFind, IUserUpdate } from "@/interfaces/users";
 
 export const findUsersApi = async (params: IUsersFind) => {
   const response = await axiosApi.get("v1/admin/users", { params });
+  return response;
+};
+
+export const findUserByIdApi = async (id: number) => {
+  const response = await axiosApi.get(`v1/admin/users/${id}`);
+  return response;
+};
+
+export const findUserFriendsApi = async ({ userId, ...params }: IUserRelationsFind) => {
+  const response = await axiosApi.get(`v1/admin/users/${userId}/friends`, { params });
+  return response;
+};
+
+export const findUserBlocksApi = async ({ userId, ...params }: IUserRelationsFind) => {
+  const response = await axiosApi.get(`v1/admin/users/${userId}/blocks`, { params });
   return response;
 };
 

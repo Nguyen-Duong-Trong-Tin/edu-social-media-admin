@@ -38,6 +38,7 @@
             <TableHead class="text-neutral-500">User</TableHead>
             <TableHead class="text-neutral-500">Email</TableHead>
             <TableHead class="text-neutral-500">Bio</TableHead>
+            <TableHead class="text-neutral-500">Friends</TableHead>
             <TableHead class="text-neutral-500">Status</TableHead>
             <TableHead class="text-right text-neutral-500">Actions</TableHead>
           </TableRow>
@@ -53,13 +54,16 @@
                   class="size-8 object-cover rounded-full bg-neutral-100"
                   :src="user.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.fullName)}`"
                 />
-                <span class="font-medium text-neutral-900">{{ user.fullName }}</span>
+                <router-link :to="`/users/${user.id}`" class="font-medium text-neutral-900 hover:underline">
+                  {{ user.fullName }}
+                </router-link>
               </div>
             </TableCell>
             <TableCell class="text-neutral-600 font-mono text-xs">{{ user.email }}</TableCell>
             <TableCell class="text-neutral-500 max-w-[240px] truncate" :title="user.bio || ''">
               {{ user.bio || '—' }}
             </TableCell>
+            <TableCell class="text-neutral-600">{{ user.friendCount }}</TableCell>
             <TableCell>
               <Badge
                 :class="user.isActive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'"
@@ -83,7 +87,7 @@
             </TableCell>
           </TableRow>
           <TableRow v-if="users.length === 0">
-            <TableCell colspan="6" class="text-center py-8 text-neutral-400">
+            <TableCell colspan="7" class="text-center py-8 text-neutral-400">
               No users found matching search criteria.
             </TableCell>
           </TableRow>
