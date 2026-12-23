@@ -65,7 +65,8 @@
           <template v-else>
             <tr v-for="(row, index) in list.items" :key="rowKey(row)"
               class="border-b border-neutral-100 last:border-0 hover:bg-neutral-50 transition-opacity"
-              :class="{ 'opacity-60': list.isLoading, 'bg-blue-50/50': isSelected(row) }">
+              :class="{ 'opacity-60': list.isLoading, 'bg-blue-50/50': isSelected(row), 'cursor-pointer': !!onRowClick }"
+              @click="clickRow($event, row)">
               <td v-if="selectable" class="px-4 py-2.5">
                 <input type="checkbox" class="size-4 align-middle accent-[hsl(var(--primary))]"
                   :aria-label="`Chọn dòng ${index + 1}`" :checked="isSelected(row)" @change="toggleRow(row)" />
@@ -109,10 +110,13 @@ const props = withDefaults(defineProps<{
   selectable?: boolean;
   // Only a number can be selected
   rowKey?: (row: T) => number | string;
+  // For the mouse only: a cell also needs a button or a link that does the same
+  onRowClick?: (row: T) => void;
 }>(), {
   searchPlaceholder: '',
   emptyText: 'Chưa có dữ liệu.',
   rowKey: (row: T) => (row as unknown as { id: number }).id,
+  onRowClick: undefined,
 });
 
 defineSlots<{
@@ -136,6 +140,10 @@ const togglePage = () => { selected.value = isPageSelected.value ? [] : props.li
 const toggleRow = (row: T) => {
   selected.value = isSelected(row)
     ? selected.value.filter((id) => id !== idOf(row)) : [...selected.value, idOf(row)];
+};
+
+const clickRow = ({ target }: MouseEvent, row: T) => {
+  if (!(target as Element).closest('a, button, input, select')) props.onRowClick?.(row);
 };
 
 // Nobody should act on rows they no longer see

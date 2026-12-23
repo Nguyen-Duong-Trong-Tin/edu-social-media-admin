@@ -1,11 +1,10 @@
-import type { IMeetingSessionPath, IMeetingsFind, IMeetingStats } from "@/interfaces/meetings";
+import type { IResponseSpecification } from "@/interfaces";
+import type { IMeeting, IMeetingSessionPath, IMeetingStats } from "@/interfaces/meetings";
 
 import axiosApi, { http } from ".";
 
-export const findMeetingsApi = async (params: IMeetingsFind) => {
-  const response = await axiosApi.get("v1/admin/meetings", { params });
-  return response;
-};
+export const findMeetingsApi = (params: object) =>
+  http.get<IResponseSpecification<IMeeting[]>>("v1/admin/meetings", params);
 
 export const findMeetingStatsApi = () => http.get<IMeetingStats>("v1/admin/meetings/stats");
 

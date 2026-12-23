@@ -1,12 +1,9 @@
 <template>
-  <Badge variant="secondary"
-    :class="live ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'">
-    {{ live ? 'Live' : 'Not live' }}
-  </Badge>
+  <StatusBadge :status="live ? 'success' : 'neutral'" :text="live ? 'Đang họp' : 'Không họp'" />
 </template>
 
 <script setup lang="ts">
-import { Badge } from '@/components/ui/badge';
+import StatusBadge from '@/components/common/StatusBadge.vue';
 
 defineProps<{ live: boolean }>();
 </script>

@@ -40,6 +40,11 @@ const routes: RouteRecordRaw[] = [
     meta: { title: "Nhóm học", permissions: menuPermissions("/groups") },
   },
   {
+    path: "/groups/:id(\\d+)",
+    component: () => import("@/views/groups/GroupDetailView.vue"),
+    meta: { title: "Nhóm học", permissions: menuPermissions("/groups") },
+  },
+  {
     path: "/posts",
     component: () => import("@/views/posts/PostsPage.vue"),
     meta: { title: "Bài viết", permissions: menuPermissions("/posts") },
@@ -64,9 +69,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/views/system/SystemPage.vue"),
     meta: { title: "Hệ thống", permissions: menuPermissions("/system") },
   },
-
-  // Until groups have a page of their own
-  { path: "/groups/:id(\\d+)", redirect: { path: "/groups", query: {} } },
 
   // Addresses of the old menu
   { path: "/accounts", redirect: { path: "/system", query: { tab: "accounts" } } },

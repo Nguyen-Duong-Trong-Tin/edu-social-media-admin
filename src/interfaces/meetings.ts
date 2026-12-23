@@ -1,5 +1,3 @@
-import type { ISpecification } from ".";
-
 export type MeetingAccessType = 'OPEN' | 'TRUSTED' | 'RESTRICTED';
 
 export interface IMeeting {
@@ -31,16 +29,6 @@ export interface IMeeting {
   lastSessionAt: string | null;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface IMeetingsFind extends ISpecification {
-  keyword?: string;
-  groupId?: number;
-  hostName?: string;
-  live?: boolean;
-  // Days (YYYY-MM-DD) the meeting was created, both included
-  from?: string;
-  to?: string;
 }
 
 export interface IMeetingSession {
@@ -114,7 +102,5 @@ export interface IMeetingStats {
 }
 
 export interface IMeetingsState {
-  meetings: IMeeting[];
-  totalPages: number;
   meetingDetail: IMeetingDetail | null;
 }

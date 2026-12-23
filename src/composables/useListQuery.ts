@@ -14,6 +14,8 @@ export interface IListQueryOptions<T, F extends Record<string, string>> {
   // e.g. "createdAt,desc"
   sort?: string;
   size?: number;
+  // Inside a dialog or a panel: the URL belongs to the page below it
+  isLocal?: boolean;
 }
 
 const first = (value: unknown) => String((Array.isArray(value) ? value[0] : value) ?? '');
@@ -28,13 +30,16 @@ export const useListQuery = <T, F extends Record<string, string> = Record<never,
   const defaults = { ...(options.filters ?? {}) } as F;
   const defaultSort = options.sort ?? '';
 
-  const readUrl = () => ({
-    page: Math.max(0, (Number.parseInt(first(route.query.page), 10) || 1) - 1),
-    keyword: first(route.query.q),
-    sort: first(route.query.sort) || defaultSort,
-    filters: Object.fromEntries(
-      Object.entries(defaults).map(([key, value]) => [key, first(route.query[key]) || value])) as F,
-  });
+  const readUrl = () => {
+    const query = options.isLocal ? {} : route.query;
+    return {
+      page: Math.max(0, (Number.parseInt(first(query.page), 10) || 1) - 1),
+      keyword: first(query.q),
+      sort: first(query.sort) || defaultSort,
+      filters: Object.fromEntries(
+        Object.entries(defaults).map(([key, value]) => [key, first(query[key]) || value])) as F,
+    };
+  };
 
   const state = reactive(readUrl()) as ReturnType<typeof readUrl>;
   // What is typed, ahead of the keyword that was searched
@@ -81,6 +86,7 @@ export const useListQuery = <T, F extends Record<string, string> = Record<never,
   };
 
   const writeUrl = () => {
+    if (options.isLocal) return;
     const query = { ...route.query };
     const set = (key: string, value: string, unset: string) => {
       if (value === unset) delete query[key];
@@ -107,7 +113,7 @@ export const useListQuery = <T, F extends Record<string, string> = Record<never,
 
   // The back button, or a link to this page
   watch(() => route.query, () => {
-    if (route.path !== path) return;
+    if (options.isLocal || route.path !== path) return;
     const next = readUrl();
     if (JSON.stringify(next) === JSON.stringify(state)) return;
     Object.assign(state, next);

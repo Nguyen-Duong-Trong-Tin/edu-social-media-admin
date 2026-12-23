@@ -1,248 +1,113 @@
 <template>
-  <Card class="shadow-sm p-6 gap-4">
-    <CardHeader class="p-0 flex flex-row justify-between items-center gap-2">
-      <div class="relative w-72">
-        <Search class="size-4 top-1/2 -translate-y-1/2 text-neutral-500 absolute left-3" />
-        <Input class="border-transparent bg-neutral-100 pl-9 h-9" placeholder="Search by title or code..."
-          aria-label="Search meetings" v-model="searchKeyword" />
-      </div>
-      <Button variant="outline" size="sm" class="gap-2" @click="showFilters = !showFilters"
-        :class="{ 'bg-neutral-100': showFilters }">
-        <SlidersHorizontal class="size-4" /> Filter
-      </Button>
-    </CardHeader>
-
-    <div v-if="showFilters"
-      class="flex flex-wrap items-center gap-4 p-4 rounded-lg bg-neutral-50 border border-neutral-100">
-      <div v-if="canViewGroups" class="flex flex-col gap-1.5 w-48">
-        <Label for="filter-group" class="text-xs text-neutral-500 font-medium">Filter by Group</Label>
-        <select id="filter-group" v-model="filterGroup" :class="SELECT_CLASS">
-          <option value="">All Groups</option>
-          <option v-for="group in groups" :key="group.id" :value="group.id">{{ group.name }}</option>
-        </select>
-      </div>
-
-      <div class="flex flex-col gap-1.5 w-48">
-        <Label for="filter-status" class="text-xs text-neutral-500 font-medium">Filter by Status</Label>
-        <select id="filter-status" v-model="filterLive" :class="SELECT_CLASS">
-          <option value="all">All Statuses</option>
-          <option value="live">Live</option>
-          <option value="idle">Not live</option>
-        </select>
-      </div>
-
-      <div class="flex flex-col gap-1.5 w-40">
-        <Label for="filter-from" class="text-xs text-neutral-500 font-medium">Created from</Label>
-        <input id="filter-from" type="date" v-model="filterFrom" :max="filterTo || undefined" :class="SELECT_CLASS" />
-      </div>
-
-      <div class="flex flex-col gap-1.5 w-40">
-        <Label for="filter-to" class="text-xs text-neutral-500 font-medium">Created to</Label>
-        <input id="filter-to" type="date" v-model="filterTo" :min="filterFrom || undefined" :class="SELECT_CLASS" />
-      </div>
-
-      <Button variant="ghost" size="sm" class="mt-5 text-neutral-500 text-xs h-8 px-2" @click="resetFilters">
-        Reset
-      </Button>
-    </div>
-
-    <CardContent class="p-0 gap-0 overflow-x-auto mt-4">
-      <Table>
-        <TableHeader>
-          <TableRow class="border-neutral-200 border-solid">
-            <TableHead class="text-neutral-500">Code</TableHead>
-            <TableHead class="text-neutral-500">Title</TableHead>
-            <TableHead class="text-neutral-500">Group</TableHead>
-            <TableHead class="text-neutral-500">Host</TableHead>
-            <TableHead class="text-neutral-500">Schedule</TableHead>
-            <TableHead class="text-neutral-500">Status</TableHead>
-            <TableHead class="text-neutral-500 text-right">Sessions</TableHead>
-            <TableHead class="text-neutral-500">Last session</TableHead>
-            <TableHead class="text-right text-neutral-500">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="(meeting, index) in meetings" :key="meeting.id"
-            :class="{ 'bg-neutral-100/50': index % 2 !== 0 }" class="border-neutral-200 border-solid">
-            <TableCell class="font-mono text-xs whitespace-nowrap">{{ meeting.code }}</TableCell>
-            <TableCell>
-              <router-link :to="`/meetings/${meeting.id}`" :title="meeting.title"
-                class="block max-w-56 truncate font-medium text-neutral-900 hover:text-[#1877F2]">
-                {{ meeting.title }}
-              </router-link>
-            </TableCell>
-            <TableCell>
-              <span class="block max-w-40 truncate text-xs" :title="meeting.groupName ?? ''">
-                {{ meeting.groupName ?? '—' }}
-              </span>
-            </TableCell>
-            <TableCell class="whitespace-nowrap">{{ meeting.hostName }}</TableCell>
-            <TableCell class="text-neutral-500 text-xs whitespace-nowrap">
-              {{ formatDateTime(meeting.scheduledStartAt) }}
-            </TableCell>
-            <TableCell>
-              <MeetingStatusBadge :live="meeting.live" />
-            </TableCell>
-            <TableCell class="text-right">{{ meeting.sessionCount }}</TableCell>
-            <TableCell class="text-neutral-500 text-xs whitespace-nowrap">
-              {{ formatDateTime(meeting.lastSessionAt) }}
-            </TableCell>
-            <TableCell class="text-right">
-              <div class="flex justify-end items-center gap-2">
-                <Button variant="ghost" size="icon" class="size-8 text-[#1877F2]" title="View" aria-label="View"
-                  @click="router.push(`/meetings/${meeting.id}`)">
-                  <Eye class="size-4" />
-                </Button>
-
-                <ConfirmDialog v-if="meeting.live && canEdit" title="End this meeting?"
-                  description="Everyone in the call will be disconnected." confirmText="End meeting"
-                  @confirm="handleEnd(meeting.id)">
-                  <Button variant="ghost" size="icon" class="size-8 text-amber-600" title="End" aria-label="End">
-                    <PhoneOff class="size-4" />
-                  </Button>
-                </ConfirmDialog>
-
-                <ConfirmDialog v-if="canDelete" title="Delete this meeting?" :description="DELETE_MEETING_DESCRIPTION"
-                  @confirm="handleDelete(meeting.id)">
-                  <Button variant="ghost" size="icon" class="size-8 text-[#e7000b]" title="Delete" aria-label="Delete">
-                    <Trash2 class="size-4" />
-                  </Button>
-                </ConfirmDialog>
-              </div>
-            </TableCell>
-          </TableRow>
-          <TableRow v-if="meetings.length === 0">
-            <TableCell colspan="9" class="text-center py-8 text-neutral-400">
-              {{ isLoading ? 'Loading...' : 'No meetings found matching search criteria.' }}
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </CardContent>
-
-    <CardFooter class="p-0 mt-4">
-      <TablePagination :page="currentPage" :totalPages="totalPages" @change="changePage" />
-    </CardFooter>
-  </Card>
+  <DataTable :list="list" :columns="columns" searchPlaceholder="Tìm theo tên, mã phòng" emptyText="Chưa có cuộc họp nào.">
+    <template #filters>
+      <RemoteFilter v-if="!groupId && can(PERMISSIONS.VIEW_GROUPS)" placeholder="Mọi nhóm" :search="searchGroups"
+        :findLabel="findGroupLabel" :modelValue="list.filters.groupId"
+        @update:modelValue="list.setFilter('groupId', $event)" />
+      <FilterSelect label="Trạng thái" :options="LIVE_OPTIONS" :modelValue="list.filters.live"
+        @update:modelValue="list.setFilter('live', $event)" />
+      <DateRangeFilter label="Tạo" :from="list.filters.from" :to="list.filters.to"
+        @update:from="list.setFilter('from', $event)" @update:to="list.setFilter('to', $event)" />
+    </template>
+    <template #cell-title="{ row }">
+      <router-link :to="`/meetings/${row.id}`" class="block truncate font-medium text-neutral-900 hover:underline">
+        {{ row.title }}
+      </router-link>
+      <span class="font-mono text-xs text-neutral-500">{{ row.code }}</span>
+    </template>
+    <template #cell-groupName="{ row }"><span class="block truncate">{{ row.groupName ?? '—' }}</span></template>
+    <template #cell-scheduledStartAt="{ row }">
+      <span class="whitespace-nowrap">{{ formatDateTime(row.scheduledStartAt) }}</span>
+    </template>
+    <template #cell-live="{ row }"><MeetingStatusBadge :live="row.live" /></template>
+    <template #cell-sessionCount="{ row }">{{ formatNumber(row.sessionCount) }}</template>
+    <template #cell-lastSessionAt="{ row }">
+      <span class="whitespace-nowrap">{{ formatDateTime(row.lastSessionAt) }}</span>
+    </template>
+    <template #actionsCell="{ row }">
+      <RowActions :label="`Thao tác với ${row.title}`" :actions="actionsOf(row)" />
+    </template>
+  </DataTable>
+  <ConfirmDialog v-model:open="isConfirmOpen" v-bind="confirmation" />
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { useStore } from 'vuex';
-import { watchDebounced } from '@vueuse/core';
+import { Eye, PhoneOff, Trash2 } from 'lucide-vue-next';
 import { toast } from 'vue-sonner';
-import { Eye, PhoneOff, Search, SlidersHorizontal, Trash2 } from 'lucide-vue-next';
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { deleteMeetingApi, endMeetingApi, findMeetingsApi } from '@/apis/meetings';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
-import TablePagination from '@/components/TablePagination.vue';
+import DataTable from '@/components/common/DataTable.vue';
+import DateRangeFilter from '@/components/common/DateRangeFilter.vue';
+import FilterSelect from '@/components/common/FilterSelect.vue';
+import RemoteFilter from '@/components/common/RemoteFilter.vue';
+import RowActions from '@/components/common/RowActions.vue';
+import { useAccount } from '@/composables/useAccount';
+import { useConfirmation } from '@/composables/useConfirmation';
+import { useListQuery } from '@/composables/useListQuery';
+import type { IMeeting } from '@/interfaces/meetings';
+import type { IColumn, IRowAction } from '@/interfaces/ui';
+import { formatDateTime, formatNumber } from '@/utils/format';
+import { PERMISSIONS } from '@/utils/permission';
+import { findGroupLabel, searchGroups } from '@/utils/remoteOptions';
 import MeetingStatusBadge from './MeetingStatusBadge.vue';
-import { DELETE_MEETING_DESCRIPTION } from './constants';
+import { DELETE_MEETING_DESCRIPTION, END_MEETING_DESCRIPTION } from './constants';
 
-import type { IGroup } from '@/interfaces/groups';
-import type { IMeeting, IMeetingsFind } from '@/interfaces/meetings';
-import { formatDateTime } from '@/utils/format';
-import { getMeetingErrorMessage } from '@/utils/meetingError';
-import { hasPermission, PERMISSIONS } from '@/utils/permission';
+const LIVE_OPTIONS = [
+  { value: '', label: 'Mọi trạng thái' },
+  { value: 'true', label: 'Đang họp' },
+  { value: 'false', label: 'Không họp' },
+];
 
-defineProps<{
-  meetings: IMeeting[]
-}>();
+// Of all groups, or of one
+const props = defineProps<{ groupId?: number }>();
+const emit = defineEmits<{ changed: [] }>();
 
-const SELECT_CLASS = 'h-8 rounded-md border border-neutral-200 bg-white px-2 py-0.5 text-xs outline-hidden '
-  + 'focus-visible:ring-2 focus-visible:ring-ring/50 w-full';
-const PAGE_SIZE = 10;
-
-const store = useStore();
 const router = useRouter();
+const { can } = useAccount();
 
-const showFilters = ref(false);
-const searchKeyword = ref('');
-const filterGroup = ref<number | ''>('');
-const filterLive = ref<'all' | 'live' | 'idle'>('all');
-const filterFrom = ref('');
-const filterTo = ref('');
-const currentPage = ref(0);
-const isLoading = ref(true);
+const columns = ([
+  { key: 'title', label: 'Cuộc họp', class: 'min-w-40 max-w-64' },
+  !props.groupId && { key: 'groupName', label: 'Nhóm', class: 'max-w-40' },
+  { key: 'hostName', label: 'Chủ phòng' },
+  { key: 'scheduledStartAt', label: 'Lịch' },
+  { key: 'live', label: 'Trạng thái' },
+  { key: 'sessionCount', label: 'Số buổi' },
+  { key: 'lastSessionAt', label: 'Buổi gần nhất' },
+] satisfies (IColumn | false)[]).filter((column) => column !== false);
 
-const account = computed(() => store.state.accounts.loggedInAccount);
-const canEdit = computed(() => hasPermission(account.value, PERMISSIONS.EDIT_MEETINGS));
-const canDelete = computed(() => hasPermission(account.value, PERMISSIONS.DELETE_MEETINGS));
-const canViewGroups = computed(() => hasPermission(account.value, PERMISSIONS.VIEW_GROUPS));
+const list = useListQuery({
+  fetcher: (params) => findMeetingsApi({ ...params, ...(props.groupId ? { groupId: props.groupId } : {}) }),
+  filters: { groupId: '', live: '', from: '', to: '' },
+});
 
-const groups = computed<IGroup[]>(() => store.state.groups.groups);
-const totalPages = computed<number>(() => store.state.meetings.totalPages || 1);
-
-const fetchMeetings = async () => {
-  const params: IMeetingsFind = {
-    page: currentPage.value,
-    size: PAGE_SIZE,
-    keyword: searchKeyword.value.trim() || undefined,
-    groupId: filterGroup.value || undefined,
-    live: filterLive.value === 'all' ? undefined : filterLive.value === 'live',
-    from: filterFrom.value || undefined,
-    to: filterTo.value || undefined,
-  };
-  isLoading.value = true;
+const { isOpen: isConfirmOpen, confirmation, ask } = useConfirmation();
+// Reloads after an error too: somebody else may have ended it
+const actThen = async (action: Promise<unknown>, message: string) => {
   try {
-    await store.dispatch('meetings/findMeetingsAction', params);
-  } catch (error) {
-    toast.error(getMeetingErrorMessage(error, 'Failed to load meetings.'));
+    await action;
+    toast.success(message);
+    emit('changed');
   } finally {
-    isLoading.value = false;
+    list.reload();
   }
 };
-
-const changePage = (page: number) => {
-  currentPage.value = page;
-  fetchMeetings();
-};
-
-const resetFilters = () => {
-  searchKeyword.value = '';
-  filterGroup.value = '';
-  filterLive.value = 'all';
-  filterFrom.value = '';
-  filterTo.value = '';
-};
-
-watchDebounced([searchKeyword, filterGroup, filterLive, filterFrom, filterTo], () => changePage(0), { debounce: 300 });
-
-onMounted(fetchMeetings);
-
-// The layout loads the account and its permissions asynchronously
-watch(canViewGroups, (can) => {
-  if (can) {
-    store.dispatch('groups/findGroupsAction', { size: 100 });
-  }
-}, { immediate: true });
-
-const handleEnd = async (id: number) => {
-  try {
-    await store.dispatch('meetings/endMeetingAction', id);
-    toast.success('Meeting ended successfully.');
-  } catch (error) {
-    toast.error(getMeetingErrorMessage(error, 'Failed to end the meeting.'));
-  }
-  fetchMeetings();
-};
-
-const handleDelete = async (id: number) => {
-  try {
-    await store.dispatch('meetings/deleteMeetingAction', id);
-    toast.success('Meeting deleted successfully.');
-    // Deleting the only row of the last page would leave an empty page
-    if (store.state.meetings.meetings.length === 1 && currentPage.value > 0) {
-      currentPage.value--;
-    }
-  } catch (error) {
-    toast.error(getMeetingErrorMessage(error, 'Failed to delete the meeting.'));
-  }
-  fetchMeetings();
-};
+const actionsOf = (meeting: IMeeting): IRowAction[] => [
+  { label: 'Xem', icon: Eye, onSelect: () => router.push(`/meetings/${meeting.id}`) },
+  {
+    label: 'Kết thúc', icon: PhoneOff, permission: PERMISSIONS.EDIT_MEETINGS, isHidden: !meeting.live,
+    onSelect: () => ask({
+      title: `Kết thúc ${meeting.title}?`, description: END_MEETING_DESCRIPTION, confirmText: 'Kết thúc',
+      dangerous: true, action: () => actThen(endMeetingApi(meeting.id), 'Đã kết thúc cuộc họp'),
+    }),
+  },
+  {
+    label: 'Xoá', icon: Trash2, permission: PERMISSIONS.DELETE_MEETINGS, isDangerous: true,
+    onSelect: () => ask({
+      title: `Xoá ${meeting.title}?`, description: DELETE_MEETING_DESCRIPTION, confirmText: 'Xoá',
+      dangerous: true, action: () => actThen(deleteMeetingApi(meeting.id), 'Đã xoá cuộc họp'),
+    }),
+  },
+];
 </script>

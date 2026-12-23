@@ -22,8 +22,7 @@
     <LockFields v-model:days="lockDays" v-model:reason="lockReason" />
   </FormDialog>
 
-  <ConfirmDialog v-model:open="isConfirmOpen" :title="confirmation.title" :description="confirmation.description"
-    :confirmText="confirmation.confirmText" :dangerous="confirmation.isDangerous" :action="confirmation.action" />
+  <ConfirmDialog v-model:open="isConfirmOpen" v-bind="confirmation" />
 
   <BaseDialog :open="!!temporaryPassword" title="Mật khẩu tạm" keepOnOutsideClick
     :description="`Gửi mật khẩu này cho ${passwordOwner}. Mọi thiết bị của họ đã bị đăng xuất.`"
@@ -66,6 +65,7 @@ import LockFields from '@/components/common/LockFields.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useConfirmation } from '@/composables/useConfirmation';
 import { DEFAULT_LOCK_DAYS } from '@/configs/locks';
 import type { IRowAction } from '@/interfaces/ui';
 import type { IUser, IUserBulk } from '@/interfaces/users';
@@ -137,28 +137,13 @@ const lock = async () => {
 };
 
 // Whatever only needs a yes
-interface IConfirmation {
-  title: string;
-  description: string;
-  confirmText: string;
-  isDangerous: boolean;
-  action: () => Promise<unknown>;
-}
-const isConfirmOpen = ref(false);
-const confirmation = ref<IConfirmation>({
-  title: '', description: '', confirmText: '', isDangerous: false, action: async () => { },
-});
-
-const ask = (value: IConfirmation) => {
-  confirmation.value = value;
-  isConfirmOpen.value = true;
-};
+const { isOpen: isConfirmOpen, confirmation, ask } = useConfirmation();
 
 const openUnlock = (users: NamedUser[]) => ask({
   title: `Mở khoá ${nameOf(users)}?`,
   description: 'Họ đăng nhập lại được ngay.',
   confirmText: 'Mở khoá',
-  isDangerous: false,
+  dangerous: false,
   action: async () => {
     if (users.length === 1) {
       await unlockUserApi(users[0]!.id);
@@ -174,7 +159,7 @@ const openDelete = (users: NamedUser[]) => ask({
   title: `Xoá ${nameOf(users)}?`,
   description: 'Họ bị đăng xuất và không đăng nhập được nữa. Có thể khôi phục trong Hệ thống, mục Thùng rác.',
   confirmText: 'Xoá',
-  isDangerous: true,
+  dangerous: true,
   action: async () => {
     if (users.length === 1) {
       await deleteUserApi(users[0]!.id);
@@ -190,7 +175,7 @@ const openForceLogout = (user: IUser) => ask({
   title: `Đăng xuất mọi thiết bị của ${user.fullName}?`,
   description: 'Họ phải đăng nhập lại ở mọi nơi. Mật khẩu không đổi.',
   confirmText: 'Đăng xuất',
-  isDangerous: true,
+  dangerous: true,
   action: async () => {
     await forceLogoutUserApi(user.id);
     toast.success(`Đã đăng xuất mọi thiết bị của ${user.fullName}`);
@@ -208,7 +193,7 @@ const openResetPassword = (user: IUser) => ask({
   title: `Đặt lại mật khẩu của ${user.fullName}?`,
   description: 'Mật khẩu cũ mất hiệu lực ngay và mọi thiết bị bị đăng xuất. Bạn sẽ nhận một mật khẩu tạm để gửi cho họ.',
   confirmText: 'Đặt lại',
-  isDangerous: true,
+  dangerous: true,
   action: async () => {
     const { data } = await resetUserPasswordApi(user.id);
     isCopied.value = false;

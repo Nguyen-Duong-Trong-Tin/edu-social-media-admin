@@ -1,2 +1,3 @@
+export const END_MEETING_DESCRIPTION = 'Mọi người trong phòng sẽ bị ngắt kết nối.';
 export const DELETE_MEETING_DESCRIPTION =
-  'If it is live the call ends now. Invited people get a cancellation email. This action cannot be undone.';
+  'Nếu đang họp thì cuộc họp kết thúc ngay. Người được mời nhận email huỷ. Không khôi phục được.';

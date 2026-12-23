@@ -13,6 +13,8 @@ const MESSAGES: Record<string, string> = {
   ALREADY_LOCKED: 'Tài khoản này đã bị khoá từ trước.',
   NOT_LOCKED: 'Tài khoản này không bị khoá.',
   LAST_OWNER: 'Nhóm phải có ít nhất một chủ nhóm. Hãy chọn chủ nhóm khác trước.',
+  TOPIC_IN_USE:
+    'Chủ đề này đang có nhóm dùng, kể cả nhóm trong thùng rác. Hãy đổi chủ đề của các nhóm đó trước.',
   ALREADY_REPORTED: 'Nội dung này đã được báo cáo.',
   REPORT_ALREADY_HANDLED: 'Báo cáo này đã được người khác xử lý.',
   ACTION_NOT_ALLOWED_FOR_TARGET: 'Không áp dụng được cách xử lý này cho loại nội dung này.',

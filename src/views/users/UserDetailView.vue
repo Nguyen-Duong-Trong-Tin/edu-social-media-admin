@@ -56,7 +56,7 @@
 
       <DetailTabs :key="user.id" :tabs="TABS">
         <template #groups><UserGroups :userId="user.id" /></template>
-        <template #posts><PersonalPostsTable :userId="user.id" /></template>
+        <template #posts><PostsTable kind="personal" :authorId="user.id" @changed="loadSummary" /></template>
         <template #friends><UserRelations :userId="user.id" kind="friends" /></template>
         <template #blocks><UserRelations :userId="user.id" kind="blocks" /></template>
         <template #reports><UserReports :userId="user.id" /></template>
@@ -84,7 +84,7 @@ import { useRemote } from '@/composables/useRemote';
 import type { ITab } from '@/interfaces/ui';
 import { formatDate, formatDateTime, formatNumber } from '@/utils/format';
 import { PERMISSIONS } from '@/utils/permission';
-import PersonalPostsTable from '@/views/posts/PersonalPostsTable.vue';
+import PostsTable from '@/views/posts/PostsTable.vue';
 import AuditLogTable from '@/views/system/AuditLogTable.vue';
 import UserActionDialogs from './UserActionDialogs.vue';
 import UserGroups from './UserGroups.vue';

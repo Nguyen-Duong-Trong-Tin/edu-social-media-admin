@@ -2,17 +2,15 @@ import type { ActionContext } from "vuex";
 
 import {
   deleteMeetingApi, endMeetingApi, exportMeetingAttendanceApi, findMeetingAttendanceApi, findMeetingByIdApi,
-  findMeetingMessagesApi, findMeetingsApi
+  findMeetingMessagesApi
 } from "@/apis/meetings";
-import type { IResponseSpecification, IRootState } from "@/interfaces";
+import type { IRootState } from "@/interfaces";
 import type {
-  IMeeting, IMeetingAttendance, IMeetingDetail, IMeetingMessage, IMeetingSessionPath, IMeetingsFind, IMeetingsState
+  IMeetingAttendance, IMeetingDetail, IMeetingMessage, IMeetingSessionPath, IMeetingsState
 } from "@/interfaces/meetings";
 
 const state = (): IMeetingsState => {
   return {
-    meetings: [],
-    totalPages: 0,
     meetingDetail: null,
   };
 };
@@ -20,10 +18,6 @@ const state = (): IMeetingsState => {
 const getters = {};
 
 const mutations = {
-  setMeetingsMutation(state: IMeetingsState, data: IResponseSpecification<IMeeting[]>) {
-    state.meetings = data.items;
-    state.totalPages = data.totalPages;
-  },
   setMeetingDetailMutation(state: IMeetingsState, data: IMeetingDetail | null) {
     state.meetingDetail = data;
   }
@@ -31,17 +25,7 @@ const mutations = {
 
 type Context = ActionContext<IMeetingsState, IRootState>;
 
-// A slow answer to an older search must not replace the newer one
-let lastFind = 0;
-
 const actions = {
-  async findMeetingsAction(context: Context, params: IMeetingsFind) {
-    const current = ++lastFind;
-    const { data } = await findMeetingsApi(params);
-    if (current === lastFind) {
-      context.commit("setMeetingsMutation", data);
-    }
-  },
   async findMeetingByIdAction(context: Context, id: number) {
     const { data } = await findMeetingByIdApi(id);
     context.commit("setMeetingDetailMutation", data);
